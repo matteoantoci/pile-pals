@@ -116,7 +116,10 @@ export const createAppRoutes = (session: SessionController, restored: GameState 
   const [lastLevel, setLastLevel] = createSignal(false);
   const [goodbye, setGoodbye] = createSignal(false);
   const [sun, setSun] = createSignal<SunView>({ stage: 'day', step: null });
-  const wakes = wakeRoutes(session, () => setScreen({ name: 'title' }));
+  const wakes = wakeRoutes(session, () => {
+    session.count(false);
+    setScreen({ name: 'title' });
+  });
   const nav: Navigation = { session, setSun, setLastLevel, setScreen };
 
   // A restored level opens on the board, or on its sticker page when it is finished. When the session is asleep,
@@ -157,6 +160,9 @@ export const createAppRoutes = (session: SessionController, restored: GameState 
     play,
     showSticker,
     leaveLevel,
-    openParent: () => setScreen({ name: 'parent' }),
+    openParent: () => {
+      session.count(false);
+      setScreen({ name: 'parent' });
+    },
   };
 };
