@@ -1,6 +1,7 @@
 import { createSignal, flush, For, Show, untrack } from 'solid-js';
 import { apply, dropCard, isFinished, MAX_COLUMNS, openCards, pileProgress, placeAnchor, tapDeck } from '../model';
 import { saveGame } from '../shell/save';
+import { boardLifecycle } from './board-lifecycle';
 import { RewardPage } from './book';
 import { celebrateLevel, parade } from './celebration';
 import { startCoach } from './coach';
