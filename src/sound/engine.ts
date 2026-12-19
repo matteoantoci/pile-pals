@@ -96,9 +96,23 @@ const readyClip = (file: string): AudioBuffer | undefined => {
   return buffer;
 };
 
-const start = (ctx: AudioContext, shot: Shot): void => {
-  const source = new AudioBufferSourceNode(ctx, { buffer: shot.buffer, playbackRate: shot.rate });
-  const gain = new GainNode(ctx, { gain: 10 ** (shot.gainDb / 20) });
+type StartOptions = { readonly when?: number | undefined; readonly rate?: number | undefined };
+
+/**
+ * Starts a clip in `ctx` now, or at the context time `when`, with its gain and playback rate. Gives undefined when
+ * the file is not decoded yet: a late sound is wrong. The caller checks the sound switch.
+ */
+export const start = (
+  ctx: AudioContext,
+  clip: Clip,
+  { when, rate = 1 }: StartOptions = {}
+): AudioBufferSourceNode | undefined => {
+  const buffer = readyClip(clip.file);
+  if (!buffer) {
+    return undefined;
+  }
+  const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: rate });
+  const gain = new GainNode(ctx, { gain: 10 ** (clip.gainDb / 20) });
   source.connect(gain).connect(ctx.destination);
   source.start(when);
   return source;
