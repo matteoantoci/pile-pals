@@ -247,6 +247,64 @@
   transform: translateY(60px);
 }
 
+/* The wake-up scene: first light at the start, then the night returns to the green table and the title comes back.
+   Taps are ignored until the normal title shows. */
+.wake-title {
+  pointer-events: none;
+}
+
+.wake-title .title-sky-day {
+  opacity: 0;
+}
+
+.wake-title .title-sky-dusk {
+  opacity: 0;
+}
+
+.wake-title .title-sky-night {
+  opacity: 0;
+}
+
+.wake-title .title-sky-dawn {
+  opacity: 1;
+}
+
+.wake-title .title-stars {
+  opacity: 0.4;
+}
+
+.wake-title .title-moon {
+  opacity: 1;
+  transform: translateY(60px);
+}
+
+.wake-title .title-sun {
+  opacity: 1;
+}
+
+.wake-title:not(.title-reduce) .title-sun {
+  transform: translate(-150px, 300px);
+}
+
+.wake-title .title-blanket {
+  transform: none;
+}
+
+.wake-title .logo {
+  transform: var(--bed-transform, none);
+  transform-origin: 50% 0;
+}
+
+.wake-title .book-button,
+.wake-title .title-pile,
+.wake-title .go-button {
+  opacity: 0;
+}
+
+.wake-title .title-zzz {
+  display: none;
+}
+
 /* The title logo owns its place (the bed move), and its body breathes. */
 .title .logo {
   transform-origin: 50% 0;

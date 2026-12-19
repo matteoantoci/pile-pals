@@ -21,6 +21,7 @@ export type TitlePart =
   | 'book'
   | 'mats'
   | 'tiles'
+  | 'go'
   | 'blanket'
   | 'zzz-1'
   | 'zzz-2';
@@ -30,6 +31,8 @@ export type TitleCurve = {
   readonly prop: 'opacity' | 'transform';
   readonly keys: readonly Key[];
   readonly loop?: boolean;
+  /** The fill of a loop that starts later: 'none' keeps the element free before its delay. */
+  readonly fill?: 'none';
 };
 
 export const fade = (part: TitlePart, keys: readonly Key[]): TitleCurve => ({ part, prop: 'opacity', keys });

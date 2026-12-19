@@ -7,6 +7,7 @@ import { playLogoFaces } from './logo';
 import { placeAndExit, placeRound } from './loop';
 import { titleGeometry } from './title-geometry';
 import { nightPlan } from './title-motion';
+import { WAKE_FACES, WAKE_SUN_FACES, wakePlan } from './wake-motion';
 import type { TitleGeometry } from './title-geometry';
 import type { TitleCurve, TitlePart } from './title-motion';
 
@@ -23,6 +24,7 @@ const SELECTORS: Readonly<Record<TitlePart, string>> = {
   book: '.book-button',
   mats: '.title-pile',
   tiles: '.title-pal',
+  go: '.go-button',
   blanket: '[data-part="blanket"]',
   'zzz-1': '[data-part="zzz-1"]',
   'zzz-2': '[data-part="zzz-2"]',
@@ -63,6 +65,9 @@ export const playTitleCurves = (root: Element, curves: readonly TitleCurve[]): (
       if (animation && curve.loop) {
         animation.effect?.updateTiming({ iterations: Infinity });
       }
+      if (animation && curve.fill) {
+        animation.effect?.updateTiming({ fill: curve.fill });
+      }
       if (animation) {
         animations.push(animation);
       }
@@ -90,7 +95,17 @@ const playGoodbye = ({ root, stage, geometry, reduce }: GoodbyeSetup): readonly 
   return tiles ? [tiles, curves] : [curves];
 };
 
-export type TitleStageMode = 'goodbye' | 'night';
+const playWake = ({
+  root,
+  geometry,
+  reduce,
+}: Pick<GoodbyeSetup, 'root' | 'geometry' | 'reduce'>): readonly (() => void)[] => {
+  playLogoFaces(root, WAKE_FACES, reduce);
+  playFaces(root, { selector: '.sun-face', sequence: WAKE_SUN_FACES, reduce });
+  return [playTitleCurves(root, wakePlan(geometry, reduce))];
+};
+
+export type TitleStageMode = 'goodbye' | 'night' | 'wake';
 
 type StageStart = {
   readonly mode: TitleStageMode;
@@ -108,7 +123,9 @@ export const startTitleStage = (root: HTMLElement, stage: HTMLElement | undefine
   const stops =
     start.mode === 'goodbye'
       ? [...playGoodbye({ root, stage, geometry, reduce: start.reduce })]
-      : [playTitleCurves(root, nightPlan(start.reduce))];
+      : start.mode === 'wake'
+        ? [...playWake({ root, geometry, reduce: start.reduce })]
+        : [playTitleCurves(root, nightPlan(start.reduce))];
   start.onShown?.();
   return () => {
     for (const stop of stops) {

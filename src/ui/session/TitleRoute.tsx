@@ -3,15 +3,17 @@ import { GoodbyeScene } from '../title/GoodbyeScene';
 import { NightTitle } from '../title/NightTitle';
 import { TitleScene } from '../title/TitleScene';
 import { TitleToNight } from '../title/TitleToNight';
+import { WakeScene } from '../title/WakeScene';
 import type { SessionController } from './controller';
 import type { JSX } from '@solidjs/web';
 
 // The title route: the goodbye scene after the last level, the night title while the pals sleep, the cross-fade when
 // the title turns asleep with no goodbye, or the normal title. While the normal title shows, the session gets
 // title-show at once and from its timer (play-sessions spec, "Title-show"). When title-show puts the pals to sleep,
-// the route shows the night title through the 2 s cross-fade. A tap on the night title after the rest time sends
-// wake-tap, and the normal title shows again. The goodbye scene has no safe point and no taps; the night title opens
-// the safe point only after the goodbye scene ended.
+// the route shows the night title through the 2 s cross-fade. A tap on the night title after the rest time, or Done
+// after "Open a new session now", plays the wake-up scene, and the normal title shows after it. The goodbye scene and
+// the wake-up scene have no safe point and no taps; the night title opens the safe point only after the goodbye scene
+// ended.
 
 type BaseTitleProps = {
   readonly session: SessionController;
@@ -27,6 +29,11 @@ type TitleRouteProps = BaseTitleProps & {
   /** The green arrow or Home after the last level: play the goodbye scene before the night title. */
   readonly goodbye: boolean;
   readonly onGoodbyeDone: () => void;
+  /** The wake-up scene shows: after a wake tap or the close of the parent area after "Open a new session now". */
+  readonly waking: boolean;
+  /** A tap on the night title: send wake-tap and show the wake-up scene when the pals wake. */
+  readonly onWake: () => void;
+  readonly onWakeDone: () => void;
 };
 
 /** The normal title: while it shows, the session applies the start conditions. */
@@ -41,36 +48,37 @@ const NormalTitle = (props: BaseTitleProps): JSX.Element => {
 /** The title route: the single place that decides to show the goodbye scene or the night title. */
 export const TitleRoute = (props: TitleRouteProps): JSX.Element => {
   const night = (): JSX.Element => (
-    <NightTitle
-      restTimeOver={props.session.restTimeOver()}
-      onWake={() => {
-        props.session.send('wake-tap');
-      }}
-      onParent={props.onParent}
-    />
+    <NightTitle restTimeOver={props.session.restTimeOver()} onWake={props.onWake} onParent={props.onParent} />
   );
   return (
     <Show
-      when={props.session.state().kind === 'asleep'}
+      when={props.waking}
       fallback={
-        <NormalTitle
-          session={props.session}
-          onGo={props.onGo}
-          onOpenBook={props.onOpenBook}
-          onParent={props.onParent}
-        />
+        <Show
+          when={props.session.state().kind === 'asleep'}
+          fallback={
+            <NormalTitle
+              session={props.session}
+              onGo={props.onGo}
+              onOpenBook={props.onOpenBook}
+              onParent={props.onParent}
+            />
+          }
+        >
+          <Show
+            when={props.goodbye}
+            fallback={
+              <Show when={props.session.toNight()} fallback={night()}>
+                <TitleToNight>{night()}</TitleToNight>
+              </Show>
+            }
+          >
+            <GoodbyeScene onDone={() => props.onGoodbyeDone()} />
+          </Show>
+        </Show>
       }
     >
-      <Show
-        when={props.goodbye}
-        fallback={
-          <Show when={props.session.toNight()} fallback={night()}>
-            <TitleToNight>{night()}</TitleToNight>
-          </Show>
-        }
-      >
-        <GoodbyeScene onDone={() => props.onGoodbyeDone()} />
-      </Show>
+      <WakeScene onDone={props.onWakeDone} />
     </Show>
   );
 };

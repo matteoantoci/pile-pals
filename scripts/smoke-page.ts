@@ -4,6 +4,21 @@ import type { Page } from 'puppeteer-core';
 
 export type Point = { readonly x: number; readonly y: number };
 
+export type Check = (name: string, pass: boolean, detail?: string) => void;
+
+export type SessionRun = {
+  readonly page: Page;
+  readonly url: string;
+  readonly check: Check;
+};
+
+/** True when the selector shows within `ms`. */
+export const shows = async (page: Page, selector: string, ms = 5000): Promise<boolean> =>
+  page.waitForSelector(selector, { timeout: ms }).then(
+    () => true,
+    () => false
+  );
+
 export const wait = (ms: number): Promise<void> => {
   const { promise, resolve } = Promise.withResolvers<void>();
   setTimeout(resolve, ms);

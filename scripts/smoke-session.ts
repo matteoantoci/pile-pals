@@ -8,25 +8,13 @@
 //   time stay.
 // - `budgetUsed`: awake pals with the day budget used; the title shows the night title.
 // - `parentWake`: asleep for 1 h more; a reload, Reset, and Done keep the night title; "Open a new session now"
-//   and Done show the normal title with the go button.
+//   and Done play the wake-up scene on the title and the go button returns.
 
-import { playLevel, setVisibility, tap, wait } from './smoke-page.ts';
+import { playLevel, setVisibility, shows, tap, wait } from './smoke-page.ts';
 import { asleepHour, budgetUsed as budgetUsedState, seedSession, sessionOf, usedUp } from './smoke-session-store.ts';
+import { wakeTap } from './smoke-wake.ts';
+import type { Check, SessionRun } from './smoke-page.ts';
 import type { Page } from 'puppeteer-core';
-
-type Check = (name: string, pass: boolean, detail?: string) => void;
-
-export type SessionRun = {
-  readonly page: Page;
-  readonly url: string;
-  readonly check: Check;
-};
-
-const shows = async (page: Page, selector: string, ms = 5000): Promise<boolean> =>
-  page.waitForSelector(selector, { timeout: ms }).then(
-    () => true,
-    () => false
-  );
 
 /** Taps the digits on the pad of the parent check, one after the other. Digit 0 is button 11 of the pad. */
 const typeDigits = async (page: Page, digits: string): Promise<void> => {
@@ -192,8 +180,13 @@ const parentWakeSteps = async (page: Page, check: Check): Promise<void> => {
   check('parent wake: open a new session makes the pals awake', (await sessionOf(page)).kind === 'awake');
   check('parent wake: the button hides while the pals are awake', (await page.$('.play-sessions-open')) === null);
   await done(page);
-  check('parent wake: Done shows the normal title with the go button', (await page.$('.title .go-button')) !== null);
+  check('parent wake: Done shows the wake-up scene on the title', await shows(page, '.title-scene.wake-title', 2000));
   check('parent wake: the night title is gone', (await page.$('.night-title')) === null);
+  const wakeLeft = await page.waitForSelector('.wake-title', { hidden: true, timeout: 7000 }).catch(() => false);
+  check(
+    'parent wake: the wake-up ends and the go button returns',
+    wakeLeft !== false && (await page.$('.title .go-button')) !== null && (await page.$('.title-scene')) === null
+  );
 };
 
 /** Asleep for 1 h more: a reload and a Reset keep the night title; "Open a new session now" wakes the pals. */
@@ -212,5 +205,6 @@ export const sessionChecks = async (run: SessionRun): Promise<void> => {
   await reloadAfterHide(run);
   await budgetUsed(run);
   await parentWake(run);
+  await wakeTap(run);
   run.check('session steps: the session state is deleted', (await sessionOf(run.page)).kind === undefined);
 };

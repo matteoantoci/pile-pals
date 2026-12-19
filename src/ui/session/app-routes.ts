@@ -17,7 +17,7 @@ import type { Accessor, Setter } from 'solid-js';
 // level-start answer `last` marks the board root for the whole last level. When the session is not open while a
 // counted screen shows, the title route shows and the level stays in the save. The home button and the green arrow
 // call `leaveLevel`: after the last level it sends goodbye and shows the title route (the night title). "Open a new
-// session now" in the parent area sends open-now; Done then shows the normal title.
+// session now" in the parent area sends open-now; Done then shows the wake-up scene and the normal title after it.
 
 export type Screen =
   | { readonly name: 'title' }
@@ -30,6 +30,10 @@ export type AppRoutes = {
   readonly lastLevel: Accessor<boolean>;
   readonly goodbye: Accessor<boolean>;
   readonly endGoodbye: () => void;
+  /** The wake-up scene shows on the title: after a wake tap or the close of the parent area after open-now. */
+  readonly waking: Accessor<boolean>;
+  readonly wake: () => void;
+  readonly endWake: () => void;
   readonly sun: Accessor<SunView>;
   readonly play: () => void;
   readonly showSticker: () => void;
@@ -75,12 +79,44 @@ const enterLevel = (nav: Navigation, level: GameState, restored: boolean): boole
   return true;
 };
 
+/** The wake-up scene: a tap on the night title, or Done after "Open a new session now" in the parent area. */
+const wakeRoutes = (
+  session: SessionController,
+  goTitle: () => void
+): Pick<AppRoutes, 'waking' | 'wake' | 'endWake' | 'openNow' | 'closeParent'> => {
+  const [waking, setWaking] = createSignal(false);
+  let woken = false;
+  return {
+    waking,
+    wake: () => {
+      if (session.send('wake-tap').state.kind !== 'asleep') {
+        setWaking(true);
+      }
+    },
+    endWake: () => setWaking(false),
+    openNow: () => {
+      if (session.send('open-now').state.kind !== 'asleep') {
+        woken = true;
+      }
+      return session.status();
+    },
+    closeParent: () => {
+      if (woken) {
+        setWaking(true);
+        woken = false;
+      }
+      goTitle();
+    },
+  };
+};
+
 /** `restored` is the saved level that main.tsx read before the first frame, or undefined. */
 export const createAppRoutes = (session: SessionController, restored: GameState | undefined): AppRoutes => {
   const [screen, setScreen] = createSignal<Screen>({ name: 'title' });
   const [lastLevel, setLastLevel] = createSignal(false);
   const [goodbye, setGoodbye] = createSignal(false);
   const [sun, setSun] = createSignal<SunView>({ stage: 'day', step: null });
+  const wakes = wakeRoutes(session, () => setScreen({ name: 'title' }));
   const nav: Navigation = { session, setSun, setLastLevel, setScreen };
 
   // A restored level opens on the board, or on its sticker page when it is finished. When the session is asleep,
@@ -116,15 +152,11 @@ export const createAppRoutes = (session: SessionController, restored: GameState 
     lastLevel,
     goodbye,
     endGoodbye: () => setGoodbye(false),
+    ...wakes,
     sun,
     play,
     showSticker,
     leaveLevel,
     openParent: () => setScreen({ name: 'parent' }),
-    openNow: () => {
-      session.send('open-now');
-      return session.status();
-    },
-    closeParent: () => setScreen({ name: 'title' }),
   };
 };

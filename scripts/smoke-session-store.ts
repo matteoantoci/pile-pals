@@ -71,6 +71,13 @@ export const asleepHour = (now: number): SessionState => ({
   today: todayOf(now, 10 * MINUTE_MS),
 });
 
+/** Pals whose rest time is over: the sleep ended 1 h ago, so a tap on the night title wakes them. */
+export const asleepOver = (now: number): SessionState => ({
+  kind: 'asleep',
+  until: now - 60 * MINUTE_MS,
+  today: todayOf(now, 10 * MINUTE_MS),
+});
+
 /** The fields of the stored session state that the steps read. A missing key gives no values. */
 type Stored = {
   readonly kind: unknown;

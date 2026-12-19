@@ -16,7 +16,7 @@ import type { JSX } from '@solidjs/web';
 // ./GoodbyeScene.tsx and ./NightTitle.tsx.
 
 export type TitleStageProps = {
-  readonly mode: 'goodbye' | 'night';
+  readonly mode: 'goodbye' | 'night' | 'wake';
   readonly reduce: boolean;
   readonly restTimeOver?: boolean | undefined;
   readonly onLogoHold?: (() => void) | undefined;
@@ -47,7 +47,7 @@ const TitleSky = (props: { readonly sun: boolean }): JSX.Element => (
 );
 
 const TitleContent = (props: {
-  readonly goodbye: boolean;
+  readonly mode: TitleStageProps['mode'];
   readonly logo: JSX.Element;
   readonly stageRef: (el: HTMLElement) => void;
   readonly children?: JSX.Element;
@@ -56,8 +56,9 @@ const TitleContent = (props: {
     <div class="title-safe">
       <TitleLayout
         logo={props.logo}
-        onOpenBook={props.goodbye ? () => undefined : undefined}
-        stage={props.goodbye ? <TitleStageContent /> : undefined}
+        onOpenBook={props.mode === 'night' ? undefined : () => undefined}
+        onGo={props.mode === 'wake' ? () => undefined : undefined}
+        stage={props.mode === 'night' ? undefined : <TitleStageContent />}
         stageRef={props.stageRef}
       />
     </div>
@@ -93,12 +94,11 @@ export const TitleStage = (props: TitleStageProps): JSX.Element => {
     root ? startTitleStage(root, stage, { mode: props.mode, reduce: props.reduce, onShown: props.onShown }) : undefined
   );
 
-  const goodbye = () => props.mode === 'goodbye';
   return (
     <div
       class={[
         'title-scene',
-        props.mode === 'night' ? 'night-title' : 'goodbye-title',
+        props.mode === 'night' ? 'night-title' : props.mode === 'wake' ? 'wake-title' : 'goodbye-title',
         {
           'night-rest-time-over': props.mode === 'night' && (props.restTimeOver ?? false),
           'title-reduce': props.reduce,
@@ -109,10 +109,10 @@ export const TitleStage = (props: TitleStageProps): JSX.Element => {
       }}
       onPointerUp={() => props.onPointerUp?.()}
     >
-      <TitleSky sun={goodbye()} />
+      <TitleSky sun={props.mode !== 'night'} />
       <TitleContent
-        goodbye={goodbye()}
-        logo={<Logo blink={false} face={props.mode === 'night' ? 'zz' : 'open'} onHold={props.onLogoHold} />}
+        mode={props.mode}
+        logo={<Logo blink={false} face={props.mode === 'goodbye' ? 'open' : 'zz'} onHold={props.onLogoHold} />}
         stageRef={(el) => {
           stage = el;
         }}
