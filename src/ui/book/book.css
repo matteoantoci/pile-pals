@@ -24,6 +24,13 @@
 /* The reward page has the sky strip above the book page. The page, the sticker, and the green arrow keep their
    sizes; the strip starts below the top safe area, and the area under the status bar keeps the app colour. */
 .book.reward {
+  --page-w: min(
+    88vw,
+    calc(
+      (100dvh - var(--inset-top, env(safe-area-inset-top)) - var(--bottom-reserve) - var(--sky-strip-h) - 136px) * 0.75
+    ),
+    420px
+  );
   justify-content: flex-start;
   gap: 12px;
 }
