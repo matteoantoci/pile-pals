@@ -17,9 +17,8 @@ export const LOGO_FACES: readonly LogoFace[] = ['open', 'half', 'yawn', 'zz'];
 export type LogoFaceCue = FaceCue<LogoFace>;
 
 /** Plays a face sequence on a logo element: a 0.08 s cut, or a 0.3 s cross-fade with reduced motion. */
-export const playLogoFaces = (root: ParentNode, sequence: readonly LogoFaceCue[], reduce = false): void => {
+export const playLogoFaces = (root: ParentNode, sequence: readonly LogoFaceCue[], reduce = false): Animation[] =>
   playFaces(root, { selector: '.logo-face', sequence, reduce });
-};
 
 const BLINK_MS = 4200;
 const BLINK: readonly Keyframe[] = [

@@ -5,17 +5,18 @@ import {
   CUE_SOUNDS,
   CUE_TOTAL_SEC,
   FADE_OUT,
+  HOP_KEYS,
   HOP_SEC,
   HOPS,
   RAY_PULSE,
+  ROCK_KEYS,
   ROCK_SEC,
   ROCKS,
   SUN_SETTLE,
+  cueCurves,
   cueFadeKeys,
-  hopKeys,
-  rockKeys,
 } from './cue-motion';
-import type { Key } from './cue-motion';
+import type { Key } from '../motion';
 
 const scaleOf = (value: string): number => Number(/scale\(([\d.]+)\)/u.exec(value)?.[1] ?? Number.NaN);
 
@@ -52,25 +53,26 @@ describe('the last-level cue timing', () => {
     expect(SUN_SETTLE.at(-1)?.[1]).toBe('translateY(0px)');
   });
 
-  it('hops the pals together, up and down only, 0.6 s per hop', () => {
-    const keys = hopKeys();
-    const ends = keys.filter(([, value]) => value === 'translateY(0px)').map(([at]) => at);
+  it('hops the pals together on one hop curve that repeats 5 times', () => {
+    const ends = HOP_KEYS.filter(([, value]) => value === 'translateY(0px)').map(([at]) => at);
     expect(HOP_SEC).toBe(0.6);
-    expect(keys.filter(([, value]) => value.startsWith('translateY(-'))).toHaveLength(HOPS);
-    expect(keys.every(([, value]) => value.startsWith('translateY('))).toBe(true);
-    expect(ends).toHaveLength(HOPS + 1);
-    [0, 0.6, 1.2, 1.8, 2.4, 3.0].forEach((at, index) => {
-      expect(ends[index]).toBeCloseTo(at);
-    });
-    expect(keys.at(-1)?.[0]).toBeLessThan(CUE_SEC);
+    expect(HOP_KEYS.filter(([, value]) => value.startsWith('translateY(-'))).toHaveLength(1);
+    expect(HOP_KEYS.every(([, value]) => value.startsWith('translateY('))).toBe(true);
+    expect(ends).toEqual([0, 0.6]);
+    expect(HOP_SEC * HOPS).toBeLessThan(CUE_SEC);
+    const hop = cueCurves(false).find(({ selector }) => selector === '.cue-pal');
+    expect(hop).toMatchObject({ prop: 'transform', keys: HOP_KEYS, loop: HOPS });
   });
 
-  it('rocks the logo 3 times from its bottom edge', () => {
-    const keys = rockKeys();
+  it('rocks the logo on one rock curve that repeats 3 times', () => {
     expect(ROCK_SEC).toBe(0.9);
-    expect(keys.filter(([, value]) => value === 'rotate(-6deg)')).toHaveLength(ROCKS);
-    expect(keys.at(-1)?.[1]).toBe('rotate(0deg)');
-    expect(keys.at(-1)?.[0]).toBeCloseTo(ROCKS * ROCK_SEC);
+    expect(ROCK_KEYS.filter(([, value]) => value === 'rotate(-6deg)')).toHaveLength(1);
+    expect(ROCK_KEYS.filter(([, value]) => value === 'rotate(6deg)')).toHaveLength(1);
+    expect(ROCK_KEYS.at(-1)?.[1]).toBe('rotate(0deg)');
+    expect(ROCK_KEYS.at(-1)?.[0]).toBeCloseTo(ROCK_SEC);
+    expect(ROCK_SEC * ROCKS).toBeLessThan(CUE_SEC);
+    const rock = cueCurves(false).find(({ selector }) => selector === '.cue-logo');
+    expect(rock).toMatchObject({ prop: 'transform', keys: ROCK_KEYS, loop: ROCKS });
   });
 
   it('fades the cue in and out with reduced motion, and does not fade in without it', () => {
@@ -82,5 +84,6 @@ describe('the last-level cue timing', () => {
     expect(reduce.at(-1)?.[1]).toBe('0');
     expect(cueFadeKeys(false)[0]?.[0]).toBe(CUE_SEC);
     expect(cueFadeKeys(false).at(-1)?.[0]).toBe(CUE_TOTAL_SEC);
+    expect(cueCurves(true).filter(({ prop }) => prop !== 'opacity')).toEqual([]);
   });
 });

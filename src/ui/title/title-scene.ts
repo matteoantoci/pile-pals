@@ -1,7 +1,7 @@
 // The DOM side of the night scenes (./TitleStage.tsx): it measures the real title box, sets the places of the
 // blanket, the sun, the moon, and the "Z" shapes, and plays the curves and the logo faces.
 
-import { playFaces, playKeys } from '../motion';
+import { playCurves, playFaces, stopAnimations } from '../motion';
 import { EXIT_AT, GOODBYE_FACES, GOODBYE_SUN_FACES, goodbyePlan } from './goodbye-motion';
 import { playLogoFaces } from './logo';
 import { placeAndExit, placeRound } from './loop';
@@ -55,28 +55,11 @@ const applyTitleGeometry = (root: HTMLElement, title: HTMLElement): TitleGeometr
 };
 
 /** Plays the curves on the parts under `root`. Gives the function that cancels them. */
-export const playTitleCurves = (root: Element, curves: readonly TitleCurve[]): (() => void) => {
-  const animations: Animation[] = [];
-  for (const curve of curves) {
-    root.querySelectorAll(SELECTORS[curve.part]).forEach((el) => {
-      const animation = playKeys(el, curve.prop, curve.keys);
-      if (animation && curve.loop) {
-        animation.effect?.updateTiming({ iterations: Infinity });
-      }
-      if (animation && curve.fill) {
-        animation.effect?.updateTiming({ fill: curve.fill });
-      }
-      if (animation) {
-        animations.push(animation);
-      }
-    });
-  }
-  return () => {
-    for (const animation of animations) {
-      animation.cancel();
-    }
-  };
-};
+export const playTitleCurves = (root: Element, curves: readonly TitleCurve[]): (() => void) =>
+  playCurves(
+    root,
+    curves.map(({ part, prop, keys, loop, fill }) => ({ selector: SELECTORS[part], prop, keys, loop, fill }))
+  );
 
 type StageSetup = {
   readonly root: HTMLElement;
@@ -87,12 +70,14 @@ type StageSetup = {
 };
 
 const playGoodbye = ({ root, stage, geometry, reduce }: StageSetup): readonly (() => void)[] => {
-  playLogoFaces(root, GOODBYE_FACES, reduce);
-  playFaces(root, { selector: '.sun-face', sequence: GOODBYE_SUN_FACES, reduce });
+  const faces = [
+    ...playLogoFaces(root, GOODBYE_FACES, reduce),
+    ...playFaces(root, { selector: '.sun-face', sequence: GOODBYE_SUN_FACES, reduce }),
+  ];
   const bottom = stage ? root.getBoundingClientRect().bottom - stage.getBoundingClientRect().top : 0;
   const tiles = stage ? (reduce ? placeRound(stage) : placeAndExit(stage, EXIT_AT * 1000, bottom)) : undefined;
   const curves = playTitleCurves(root, goodbyePlan(geometry, reduce));
-  return tiles ? [tiles, curves] : [curves];
+  return [...(tiles ? [tiles] : []), stopAnimations(faces), curves];
 };
 
 const playNight = ({ root, reduce, zzzOffset }: StageSetup): readonly (() => void)[] => [
@@ -104,9 +89,11 @@ const playWake = ({
   geometry,
   reduce,
 }: Pick<StageSetup, 'root' | 'geometry' | 'reduce'>): readonly (() => void)[] => {
-  playLogoFaces(root, WAKE_FACES, reduce);
-  playFaces(root, { selector: '.sun-face', sequence: WAKE_SUN_FACES, reduce });
-  return [playTitleCurves(root, wakePlan(geometry, reduce))];
+  const faces = [
+    ...playLogoFaces(root, WAKE_FACES, reduce),
+    ...playFaces(root, { selector: '.sun-face', sequence: WAKE_SUN_FACES, reduce }),
+  ];
+  return [stopAnimations(faces), playTitleCurves(root, wakePlan(geometry, reduce))];
 };
 
 export type TitleStageMode = 'goodbye' | 'night' | 'wake';

@@ -78,13 +78,11 @@ export const SkyStrip = (props: SkyStripProps): JSX.Element => {
     if (!step || !strip) {
       return undefined;
     }
-    playStep(strip, step, reduce);
+    const stopMotion = playStep(strip, step, reduce);
     const stopSounds = playSessionSounds(stepSounds(step));
     return () => {
       stopSounds();
-      for (const animation of strip?.getAnimations({ subtree: true }) ?? []) {
-        animation.cancel();
-      }
+      stopMotion();
     };
   });
   return (

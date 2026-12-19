@@ -1,12 +1,11 @@
 import { For, onSettled, untrack } from 'solid-js';
-import { isReducedMotion } from '../motion';
+import { isReducedMotion, playCurves } from '../motion';
 import { stillUrl } from '../pictures';
 import { Sun } from '../sun/Sun';
 import { SUN_COLORS } from '../sun/sun-step';
 import { Logo } from '../title/logo';
 import { playTimedScene } from '../title/timed-scene';
-import { CUE_SOUNDS, CUE_TOTAL_SEC } from './cue-motion';
-import { playCue } from './cue-play';
+import { CUE_SOUNDS, CUE_TOTAL_SEC, cueCurves } from './cue-motion';
 import type { PictureId } from '../../model';
 import type { JSX } from '@solidjs/web';
 
@@ -33,7 +32,7 @@ export const LastLevelCue = (props: {
     if (!root) {
       return undefined;
     }
-    return playCue(root, reduce);
+    return playCurves(root, cueCurves(reduce));
   });
   return (
     <div

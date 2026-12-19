@@ -5,7 +5,7 @@ import { playStep } from './sky-motion';
 // demo route"): every timed move becomes a fade. The tests run in Node, so a fake of the strip keeps a record of
 // each animated property.
 
-/** A part of the strip. Each query gives a part, and each animation adds "<selector> <property>" to the record. */
+/** A part of the strip. Each selector gives a part, and each animation adds "<selector> <property>" to the record. */
 class FakePart {
   readonly #name: string;
   readonly #record: string[];
@@ -19,8 +19,24 @@ class FakePart {
     return new FakePart(selector, this.#record);
   }
 
-  querySelectorAll(): FakePart[] {
+  querySelectorAll(selector: string): FakePart[] {
+    return [new FakePart(selector, this.#record)];
+  }
+
+  matches(): boolean {
+    return false;
+  }
+
+  getAttribute(): string {
+    return 'happy';
+  }
+
+  getAnimations(): Animation[] {
     return [];
+  }
+
+  setAttribute(): void {
+    // The fake keeps no style.
   }
 
   animate(frames: readonly Keyframe[]): void {

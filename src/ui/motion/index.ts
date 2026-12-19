@@ -3,6 +3,8 @@
 
 export { land, lift, LIFTED, restPose, RESTING, shake } from './card';
 export type { CardParts } from './card';
+export { playCurves, stopAnimations } from './curves';
+export type { Curve } from './curves';
 export { faceChangeSec, faceKeysFor, playFaces } from './faces';
 export type { FaceCue } from './faces';
 export { EASE, playKeys } from './keys';

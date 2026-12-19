@@ -27,16 +27,16 @@ export const faceKeysFor = (face: string, sequence: readonly FaceCue[], fade: nu
   return keys;
 };
 
-const setFace = (el: Element, keys: readonly Key[]): void => {
+const setFace = (el: Element, keys: readonly Key[]): Animation | undefined => {
   for (const animation of el.getAnimations()) {
     animation.cancel();
   }
   const [only] = keys;
   if (keys.length === 1 && only) {
     el.setAttribute('style', `opacity:${only[1]}`);
-    return;
+    return undefined;
   }
-  playKeys(el, 'opacity', keys);
+  return playKeys(el, 'opacity', keys);
 };
 
 /** Plays a face sequence on the `selector` elements under `root` (for example `.logo-face`, `.sun-face`). */
@@ -47,12 +47,12 @@ export const playFaces = (
     sequence,
     reduce = false,
   }: { readonly selector: string; readonly sequence: readonly FaceCue[]; readonly reduce?: boolean }
-): void => {
+): Animation[] => {
   if (sequence.length === 0) {
-    return;
+    return [];
   }
   const fade = faceChangeSec(reduce);
-  for (const el of root.querySelectorAll(selector)) {
-    setFace(el, faceKeysFor(el.getAttribute('data-face') ?? '', sequence, fade));
-  }
+  return Array.from(root.querySelectorAll(selector), (el) =>
+    setFace(el, faceKeysFor(el.getAttribute('data-face') ?? '', sequence, fade))
+  ).filter((animation): animation is Animation => animation !== undefined);
 };
