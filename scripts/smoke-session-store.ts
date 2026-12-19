@@ -64,6 +64,13 @@ export const budgetUsed = (now: number): SessionState => ({
   byParent: false,
 });
 
+/** Pals that sleep for 1 h more. */
+export const asleepHour = (now: number): SessionState => ({
+  kind: 'asleep',
+  until: now + 60 * MINUTE_MS,
+  today: todayOf(now, 10 * MINUTE_MS),
+});
+
 /** The fields of the stored session state that the steps read. A missing key gives no values. */
 type Stored = {
   readonly kind: unknown;

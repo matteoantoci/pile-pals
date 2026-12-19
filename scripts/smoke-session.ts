@@ -7,9 +7,11 @@
 // - `reloadAfterHide`: go opens a session; play part of a level; hide the page; reload: the open session and its used
 //   time stay.
 // - `budgetUsed`: awake pals with the day budget used; the title shows the night title.
+// - `parentWake`: asleep for 1 h more; a reload, Reset, and Done keep the night title; "Open a new session now"
+//   and Done show the normal title with the go button.
 
 import { playLevel, setVisibility, tap, wait } from './smoke-page.ts';
-import { budgetUsed as budgetUsedState, seedSession, sessionOf, usedUp } from './smoke-session-store.ts';
+import { asleepHour, budgetUsed as budgetUsedState, seedSession, sessionOf, usedUp } from './smoke-session-store.ts';
 import type { Page } from 'puppeteer-core';
 
 type Check = (name: string, pass: boolean, detail?: string) => void;
@@ -25,6 +27,72 @@ const shows = async (page: Page, selector: string, ms = 5000): Promise<boolean> 
     () => true,
     () => false
   );
+
+/** Taps the digits on the pad of the parent check, one after the other. Digit 0 is button 11 of the pad. */
+const typeDigits = async (page: Page, digits: string): Promise<void> => {
+  const [digit] = digits;
+  if (digit === undefined) {
+    return;
+  }
+  await tap(page, `.parent-pad button:nth-child(${digit === '0' ? '11' : digit})`);
+  await wait(150);
+  await typeDigits(page, digits.slice(1));
+};
+
+/** The release of the logo hold can tap the digit behind the finger. Two deletes clear the answer field. */
+const clearParentAnswer = async (page: Page): Promise<void> => {
+  await tap(page, '.parent-pad button[aria-label="Delete"]');
+  await wait(100);
+  await tap(page, '.parent-pad button[aria-label="Delete"]');
+  await wait(100);
+};
+
+/** A press of 3.2 s on the logo opens the parent check, and the right answer opens the parent area. */
+const openParentArea = async (page: Page, check: Check): Promise<boolean> => {
+  const box = await (await page.$('.logo'))?.boundingBox();
+  if (!box) {
+    check('parent check: logo shows', false);
+    return false;
+  }
+  await page.touchscreen.touchStart(box.x + box.width / 2, box.y + box.height / 2);
+  await wait(3200);
+  await page.touchscreen.touchEnd();
+  check('parent check: the check shows', (await page.$('.parent-check')) !== null);
+  const answer = await page.$eval('.parent-problem', (el) => {
+    const [left = 0, right = 0] = (el.textContent.match(/\d+/gu) ?? []).map(Number);
+    return String(left * right);
+  });
+  await wait(300);
+  await clearParentAnswer(page);
+  await typeDigits(page, answer);
+  await tap(page, '.parent-ok');
+  await wait(300);
+  const open = (await page.$('.parent-area')) !== null;
+  check('parent check: the right answer opens the parent area', open);
+  return open;
+};
+
+/** Scrolls an element of the parent area into view and taps it. */
+const tapInParent = async (page: Page, selector: string): Promise<void> => {
+  await page.$eval(selector, (el) => el.scrollIntoView({ block: 'center' })).catch(() => undefined);
+  await wait(100);
+  await tap(page, selector);
+};
+
+/** Done closes the parent area. */
+const done = async (page: Page): Promise<void> => {
+  await tap(page, '.parent-bar button');
+  await wait(300);
+};
+
+/** A Reset in the parent area keeps the night title and the session state. */
+const resetKeepsNight = async (page: Page, check: Check): Promise<void> => {
+  await tapInParent(page, '.reset-ask');
+  await tapInParent(page, '.reset-confirm');
+  await done(page);
+  check('parent wake: Reset and Done keep the night title', (await page.$('.night-title')) !== null);
+  check('parent wake: Reset and Done keep the session state', (await sessionOf(page)).kind === 'asleep');
+};
 
 /** An open session with its time used: go starts the last level, and the green arrow shows the night title. */
 const lastLevel = async ({ page, url, check }: SessionRun): Promise<void> => {
@@ -81,10 +149,50 @@ const budgetUsed = async ({ page, url, check }: SessionRun): Promise<void> => {
   await seedSession({ page, url, seed: null, clearSave: true });
 };
 
+/** The steps of parentWake after the seed, with the night title showing. */
+const parentWakeSteps = async (page: Page, check: Check): Promise<void> => {
+  await page.reload({ waitUntil: 'networkidle2' });
+  check('parent wake: a reload shows the night title', await shows(page, '.night-title'));
+  if (!(await openParentArea(page, check))) {
+    return;
+  }
+  check(
+    'parent wake: "Play sessions" is the first section',
+    (await page.$eval('.parent-section h2', (el) => el.textContent)) === 'Play sessions'
+  );
+  check(
+    'parent wake: the status shows the sleep',
+    (await page.$eval('.play-sessions .parent-status', (el) => el.textContent)).startsWith('Asleep for')
+  );
+  check('parent wake: "Open a new session now" shows while asleep', (await page.$('.play-sessions-open')) !== null);
+  await resetKeepsNight(page, check);
+  if (!(await openParentArea(page, check))) {
+    return;
+  }
+  await tapInParent(page, '.play-sessions-open');
+  await wait(200);
+  check('parent wake: open a new session makes the pals awake', (await sessionOf(page)).kind === 'awake');
+  check('parent wake: the button hides while the pals are awake', (await page.$('.play-sessions-open')) === null);
+  await done(page);
+  check('parent wake: Done shows the normal title with the go button', (await page.$('.title .go-button')) !== null);
+  check('parent wake: the night title is gone', (await page.$('.night-title')) === null);
+};
+
+/** Asleep for 1 h more: a reload and a Reset keep the night title; "Open a new session now" wakes the pals. */
+const parentWake = async ({ page, url, check }: SessionRun): Promise<void> => {
+  await seedSession({ page, url, seed: asleepHour, clearSave: true });
+  try {
+    await parentWakeSteps(page, check);
+  } finally {
+    await seedSession({ page, url, seed: null, clearSave: true });
+  }
+};
+
 /** The session steps, with no session state and no save before and after them. */
 export const sessionChecks = async (run: SessionRun): Promise<void> => {
   await lastLevel(run);
   await reloadAfterHide(run);
   await budgetUsed(run);
+  await parentWake(run);
   run.check('session steps: the session state is deleted', (await sessionOf(run.page)).kind === undefined);
 };

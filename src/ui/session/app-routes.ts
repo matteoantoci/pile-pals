@@ -5,7 +5,7 @@ import { newSeed } from '../../shell/seed';
 import { entryEvents } from './entry';
 import { shownScreen } from './screen-route';
 import { sunFrom } from './sun-view';
-import type { GameState } from '../../model';
+import type { GameState, SessionStatus } from '../../model';
 import type { SessionController } from './controller';
 import type { AppScreen } from './screen-route';
 import type { SunView } from './sun-view';
@@ -16,7 +16,8 @@ import type { Accessor, Setter } from 'solid-js';
 // parent area, and the night title do not. A level opens on the board with the events of `entryEvents`, and the
 // level-start answer `last` marks the board root for the whole last level. When the session is not open while a
 // counted screen shows, the title route shows and the level stays in the save. The home button and the green arrow
-// call `leaveLevel`: after the last level it sends goodbye and shows the title route (the night title).
+// call `leaveLevel`: after the last level it sends goodbye and shows the title route (the night title). "Open a new
+// session now" in the parent area sends open-now; Done then shows the normal title.
 
 export type Screen =
   | { readonly name: 'title' }
@@ -32,6 +33,8 @@ export type AppRoutes = {
   readonly showSticker: () => void;
   readonly leaveLevel: () => void;
   readonly openParent: () => void;
+  /** "Open a new session now" in the parent area. Gives the status after it. */
+  readonly openNow: () => SessionStatus;
   readonly closeParent: () => void;
 };
 
@@ -111,6 +114,10 @@ export const createAppRoutes = (session: SessionController, restored: GameState 
     showSticker,
     leaveLevel,
     openParent: () => setScreen({ name: 'parent' }),
+    openNow: () => {
+      session.send('open-now');
+      return session.status();
+    },
     closeParent: () => setScreen({ name: 'title' }),
   };
 };
