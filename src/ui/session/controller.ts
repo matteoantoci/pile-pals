@@ -11,9 +11,8 @@ import type {
   SessionTime,
   SunStage,
 } from '../../model';
-import type { Counter } from './counter';
 import type { SessionPorts } from './ports';
-import type { Accessor, Setter } from 'solid-js';
+import type { Accessor } from 'solid-js';
 
 // The session controller: the seam between the screens and the session model (play-sessions spec, "Session rules",
 // changed by the session-schedule spec). It holds the session state of this run, gives each event the wall time and
@@ -60,78 +59,15 @@ export type SessionController = {
 const screenEvent = (type: ScreenEvent, { now, day, settings }: SessionTime): SessionEvent =>
   type === 'list-open' ? { type, now, day, settings } : { type, now, day };
 
-const noop = (): void => undefined;
-
-type ControllerContext = {
-  readonly clock: SessionPorts['clock'];
-  readonly store: SessionPorts['store'];
-  readonly state: Accessor<SessionState>;
-  readonly restTimeOver: Accessor<boolean>;
-  readonly current: () => SessionState;
-  readonly time: () => SessionTime;
-  readonly apply: (event: SessionEvent) => SessionAnswer;
-  readonly watch: () => void;
-  readonly count: Counter;
-  readonly toNight: Accessor<boolean>;
-  readonly setToNight: Setter<boolean>;
-  readonly titleShow: () => void;
-  readonly setTitleShown: (shown: boolean) => void;
-  readonly getCounted: () => boolean;
-  readonly setCounted: (on: boolean) => void;
-};
-
-const controllerOf = (ctx: ControllerContext): SessionController => ({
-  state: ctx.state,
-  restTimeOver: ctx.restTimeOver,
-  toNight: ctx.toNight,
-  send: (type) => ctx.apply(screenEvent(type, ctx.time())),
-  endStage: () => {
-    const { now, day } = ctx.time();
-    return endStage(ctx.current(), now, day);
-  },
-  status: () => parentStatus(ctx.current(), ctx.time()),
-  settings: () => ctx.store.settings(),
-  storeSettings: (next) => ctx.store.storeSettings(next),
-  count: (on) => {
-    ctx.setCounted(on);
-    ctx.setToNight(false);
-    ctx.count.count(on);
-  },
-  title: (shown) => {
-    ctx.setTitleShown(shown);
-    ctx.titleShow();
-  },
-  hide: () => {
-    ctx.count.hide();
-    ctx.apply({ type: 'hide', now: ctx.clock.now() });
-    // iOS can end a hidden app with no other event, so the state is written also when the hide changed nothing.
-    ctx.store.write(ctx.current());
-  },
-  show: () => {
-    const before = ctx.current();
-    const { now, day } = ctx.time();
-    ctx.apply({ type: 'show', now, day });
-    ctx.count.show();
-    // A hidden gap can end the session on a counted screen: stop the count, so the title route does not tick.
-    if (ctx.getCounted() && before.kind === 'open' && ctx.current().kind !== 'open') {
-      ctx.setCounted(false);
-      ctx.count.count(false);
-    }
-    ctx.watch();
-    ctx.titleShow();
-  },
-});
+const endStageNow = (state: SessionState, at: SessionTime): SunStage => endStage(state, at.now, at.day);
 
 /** Makes the controller of this run on the page parts. It reads the stored state once, and the settings at each event. */
 export const createSession = (ports: SessionPorts): SessionController => {
   const { clock, store } = ports;
   let titleShown = false;
-  let countedScreen = false;
   const [toNight, setToNight] = createSignal(false);
-  let titleShow: () => void = noop;
-  // The state store calls `titleShow` at each change by time alone, after this function returns.
-  const { state, restTimeOver, current, time, apply, watch } = stateStore(ports, () => titleShow());
-  titleShow = () => {
+  // The state store calls it at each change by time alone, after this function returns.
+  const titleShow = (): void => {
     if (!titleShown) {
       return;
     }
@@ -141,26 +77,38 @@ export const createSession = (ports: SessionPorts): SessionController => {
       setToNight(true);
     }
   };
+  const { state, restTimeOver, current, time, apply, watch } = stateStore(ports, titleShow);
   const count = counter(ports, apply);
-  return controllerOf({
-    clock,
-    store,
+  return {
     state,
     restTimeOver,
-    current,
-    time,
-    apply,
-    watch,
-    count,
     toNight,
-    setToNight,
-    titleShow: () => titleShow(),
-    setTitleShown: (shown) => {
+    send: (type) => apply(screenEvent(type, time())),
+    endStage: () => endStageNow(current(), time()),
+    status: () => parentStatus(current(), time()),
+    settings: () => store.settings(),
+    storeSettings: (next) => store.storeSettings(next),
+    count: (on) => {
+      setToNight(false);
+      count.count(on);
+    },
+    title: (shown) => {
       titleShown = shown;
+      titleShow();
     },
-    getCounted: () => countedScreen,
-    setCounted: (on) => {
-      countedScreen = on;
+    hide: () => {
+      count.hide();
+      apply({ type: 'hide', now: clock.now() });
+      // iOS can end a hidden app with no other event, so the state is written also when the hide changed nothing.
+      store.write(current());
     },
-  });
+    show: () => {
+      const before = current();
+      const { now, day } = time();
+      apply({ type: 'show', now, day });
+      count.show(before.kind === 'open' && current().kind !== 'open');
+      watch();
+      titleShow();
+    },
+  };
 };

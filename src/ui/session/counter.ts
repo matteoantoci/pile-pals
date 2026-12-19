@@ -7,10 +7,11 @@ export const TICK_MS = 15_000;
 /** The parts of the page that the counter uses. */
 type CounterPorts = Pick<SessionPorts, 'clock' | 'timers' | 'visible'>;
 
-export type Counter = {
+type Counter = {
   readonly count: (on: boolean) => void;
   readonly hide: () => void;
-  readonly show: () => void;
+  /** The page is visible again; `ended` is true when the show event ended the open session. */
+  readonly show: (ended: boolean) => void;
 };
 
 /**
@@ -40,10 +41,14 @@ export const counter = (ports: CounterPorts, apply: (event: SessionEvent) => Ses
       visible = false;
       timers.clearInterval(tickTimer);
     },
-    show: () => {
+    show: (ended) => {
       visible = true;
       if (counting) {
         countNow(true);
+      }
+      if (ended) {
+        counting = false;
+        countNow(false);
       }
     },
   };
