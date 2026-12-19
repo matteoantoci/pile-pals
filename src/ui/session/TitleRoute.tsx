@@ -1,4 +1,5 @@
-import { onSettled, Show } from 'solid-js';
+import { createSignal, onSettled, Show } from 'solid-js';
+import { NIGHT_ZZZ_OFFSET } from '../title/goodbye-motion';
 import { GoodbyeScene } from '../title/GoodbyeScene';
 import { NightTitle } from '../title/NightTitle';
 import { TitleScene } from '../title/TitleScene';
@@ -45,10 +46,25 @@ const NormalTitle = (props: BaseTitleProps): JSX.Element => {
   return <TitleScene onGo={props.onGo} onOpenBook={props.onOpenBook} onParent={props.onParent} />;
 };
 
+const Night = (props: {
+  readonly session: SessionController;
+  readonly afterGoodbye: boolean;
+  readonly onWake: () => void;
+  readonly onParent: () => void;
+}): JSX.Element => (
+  <NightTitle
+    restTimeOver={props.session.restTimeOver()}
+    zzzOffset={props.afterGoodbye ? NIGHT_ZZZ_OFFSET : 0}
+    onWake={props.onWake}
+    onParent={props.onParent}
+  />
+);
+
 /** The title route: the single place that decides to show the goodbye scene or the night title. */
 export const TitleRoute = (props: TitleRouteProps): JSX.Element => {
+  const [afterGoodbye, setAfterGoodbye] = createSignal(false);
   const night = (): JSX.Element => (
-    <NightTitle restTimeOver={props.session.restTimeOver()} onWake={props.onWake} onParent={props.onParent} />
+    <Night session={props.session} afterGoodbye={afterGoodbye()} onWake={props.onWake} onParent={props.onParent} />
   );
   return (
     <Show
@@ -73,12 +89,22 @@ export const TitleRoute = (props: TitleRouteProps): JSX.Element => {
               </Show>
             }
           >
-            <GoodbyeScene onDone={() => props.onGoodbyeDone()} />
+            <GoodbyeScene
+              onDone={() => {
+                setAfterGoodbye(true);
+                props.onGoodbyeDone();
+              }}
+            />
           </Show>
         </Show>
       }
     >
-      <WakeScene onDone={props.onWakeDone} />
+      <WakeScene
+        onDone={() => {
+          setAfterGoodbye(false);
+          props.onWakeDone();
+        }}
+      />
     </Show>
   );
 };

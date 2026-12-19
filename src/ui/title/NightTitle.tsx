@@ -14,6 +14,8 @@ import type { JSX } from '@solidjs/web';
 type NightTitleProps = {
   /** The rest time is over: first light shows, and a tap wakes the pals. */
   readonly restTimeOver: boolean;
+  /** The start of the Z shapes, in seconds from the mount: negative when the goodbye hands over. */
+  readonly zzzOffset?: number | undefined;
   /** A tap after the rest time. */
   readonly onWake: () => void;
   /** The parent check is passed: open the parent area. */
@@ -35,6 +37,7 @@ export const NightTitle = (props: NightTitleProps): JSX.Element => {
       mode="night"
       reduce={reduce}
       restTimeOver={props.restTimeOver}
+      zzzOffset={props.zzzOffset}
       onLogoHold={() => setChecking(true)}
       onPointerUp={tap}
     >

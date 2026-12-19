@@ -17,21 +17,32 @@ const curveOf = (curves: readonly TitleCurve[], part: TitleCurve['part'], prop: 
 
 const timesOf = (curve: TitleCurve): readonly number[] => curve.keys.map(([at]) => Math.round(at * 100) / 100);
 
+const LOGO_TOP = 16;
+const LOGO_HEIGHT = 131;
+const EYES_FROM_TOP = 0.4;
+const CHEEKS_FROM_TOP = 64 / 120;
+const WAVE_FROM_TOP = 12;
+
+const eyesY = (geometry: typeof portrait): number =>
+  LOGO_TOP + geometry.bedLift + EYES_FROM_TOP * LOGO_HEIGHT * geometry.bedScale;
+const cheeksY = (geometry: typeof portrait): number =>
+  LOGO_TOP + geometry.bedLift + CHEEKS_FROM_TOP * LOGO_HEIGHT * geometry.bedScale;
+
 describe('the title geometry', () => {
   it('puts the logo of the portrait night in bed with its cheeks above the blanket wave', () => {
     expect(portrait.blanketTop).toBe(562);
     expect(portrait.bedScale).toBe(1.25);
     expect(portrait.bedLift).toBeCloseTo(454.5, 6);
-    expect(portrait.eyesY).toBeCloseTo(536, 6);
-    expect(portrait.cheeksY).toBeCloseTo(557.83, 1);
-    expect(portrait.waveTop).toBeGreaterThan(portrait.cheeksY);
+    expect(eyesY(portrait)).toBeCloseTo(536, 6);
+    expect(cheeksY(portrait)).toBeCloseTo(557.83, 1);
+    expect(portrait.blanketTop + WAVE_FROM_TOP).toBeGreaterThan(cheeksY(portrait));
   });
 
   it('uses the compact landscape bed with the logo not enlarged', () => {
     expect(landscape.blanketTop).toBe(294);
     expect(landscape.bedScale).toBe(1);
     expect(landscape.bedLift).toBeCloseTo(199.6, 6);
-    expect(landscape.waveTop).toBeGreaterThan(landscape.cheeksY);
+    expect(landscape.blanketTop + WAVE_FROM_TOP).toBeGreaterThan(cheeksY(landscape));
   });
 });
 
@@ -147,12 +158,12 @@ describe('the first light', () => {
     const plan = firstLightPlan(true, true);
     expect(curveOf(plan, 'moon', 'opacity').keys).toEqual([
       [0, '1'],
-      [1, '0'],
+      [0.99, '0'],
+      [1.01, '0'],
       [2, '1'],
     ]);
     const moonMove = curveOf(plan, 'moon', 'transform');
-    expect(timesOf(moonMove)).toContain(0.99);
-    expect(timesOf(moonMove)).toContain(1.01);
+    expect(timesOf(moonMove)).toEqual([0, 0.99, 1.01, 2]);
   });
 
   it('goes back to the night when the rest no longer holds', () => {
@@ -169,5 +180,26 @@ describe('the first light', () => {
       [0, 'translate(0px, 60px)'],
       [2, 'translate(0px, 0px)'],
     ]);
+  });
+
+  it('keeps the night Z shapes in phase after the goodbye', () => {
+    const plan = nightPlan(false, -1.4);
+    expect(timesOf(curveOf(plan, 'zzz-1', 'opacity'))).toEqual([-1.4, -1, 0.4, 0.8]);
+    expect(timesOf(curveOf(plan, 'zzz-1', 'transform'))).toEqual([-1.4, 0.8]);
+    expect(timesOf(curveOf(plan, 'zzz-2', 'opacity'))).toEqual([-0.3, 0.1, 1.5, 1.9]);
+  });
+
+  it('puts each easing on a key that has a next key', () => {
+    const plans = [
+      goodbyePlan(portrait, false),
+      goodbyePlan(portrait, true),
+      nightPlan(false),
+      firstLightPlan(true, false),
+      firstLightPlan(true, true),
+      firstLightPlan(false, false),
+      firstLightPlan(false, true),
+    ];
+    const late = plans.flatMap((plan) => plan.filter(({ keys }) => keys.at(-1)?.[2] !== undefined));
+    expect(late).toEqual([]);
   });
 });

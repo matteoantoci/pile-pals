@@ -4,8 +4,9 @@ import { GOODBYE_SUN_FACES } from './goodbye-motion';
 import { Logo } from './logo';
 import { firstLightPlan } from './title-motion';
 import { TitleBlanket, TitleMoon, TitleStars } from './title-parts';
-import { playTitleCurves, startTitleStage } from './title-scene';
+import { playTitleCurves, STAGE, startTitleStage } from './title-scene';
 import { TitleLayout, TitleStageContent } from './TitleLayout';
+import type { TitleStageMode } from './title-scene';
 import type { JSX } from '@solidjs/web';
 
 // The real title layout during the goodbye scene and on the night title (play-sessions spec, "Mapping": goodbye,
@@ -19,6 +20,8 @@ export type TitleStageProps = {
   readonly mode: 'goodbye' | 'night' | 'wake';
   readonly reduce: boolean;
   readonly restTimeOver?: boolean | undefined;
+  /** The start of the Z shapes on the night title, in seconds from the mount: negative after the goodbye. */
+  readonly zzzOffset?: number | undefined;
   readonly onLogoHold?: (() => void) | undefined;
   readonly onPointerUp?: (() => void) | undefined;
   /** The motion of the stage started (the session demo route uses it). */
@@ -47,7 +50,7 @@ const TitleSky = (props: { readonly sun: boolean }): JSX.Element => (
 );
 
 const TitleContent = (props: {
-  readonly mode: TitleStageProps['mode'];
+  readonly mode: TitleStageMode;
   readonly logo: JSX.Element;
   readonly stageRef: (el: HTMLElement) => void;
   readonly children?: JSX.Element;
@@ -56,9 +59,9 @@ const TitleContent = (props: {
     <div class="title-safe">
       <TitleLayout
         logo={props.logo}
-        onOpenBook={props.mode === 'night' ? undefined : () => undefined}
-        onGo={props.mode === 'wake' ? () => undefined : undefined}
-        stage={props.mode === 'night' ? undefined : <TitleStageContent />}
+        onOpenBook={STAGE[props.mode].book ? () => undefined : undefined}
+        onGo={STAGE[props.mode].go ? () => undefined : undefined}
+        stage={STAGE[props.mode].mats ? <TitleStageContent /> : undefined}
         stageRef={props.stageRef}
       />
     </div>
@@ -90,17 +93,16 @@ export const TitleStage = (props: TitleStageProps): JSX.Element => {
   );
   onCleanup(() => stopLight?.());
 
-  onSettled(() =>
-    root ? startTitleStage(root, stage, { mode: props.mode, reduce: props.reduce, onShown: props.onShown }) : undefined
-  );
+  const start = { mode: props.mode, reduce: props.reduce, zzzOffset: props.zzzOffset, onShown: props.onShown };
+  onSettled(() => (root ? startTitleStage(root, stage, start) : undefined));
 
   return (
     <div
       class={[
         'title-scene',
-        props.mode === 'night' ? 'night-title' : props.mode === 'wake' ? 'wake-title' : 'goodbye-title',
+        STAGE[props.mode].class,
         {
-          'night-rest-time-over': props.mode === 'night' && (props.restTimeOver ?? false),
+          'night-rest-time-over': props.mode === 'wake' || (props.mode === 'night' && (props.restTimeOver ?? false)),
           'title-reduce': props.reduce,
         },
       ]}
@@ -109,10 +111,10 @@ export const TitleStage = (props: TitleStageProps): JSX.Element => {
       }}
       onPointerUp={() => props.onPointerUp?.()}
     >
-      <TitleSky sun={props.mode !== 'night'} />
+      <TitleSky sun={STAGE[props.mode].sun} />
       <TitleContent
         mode={props.mode}
-        logo={<Logo blink={false} face={props.mode === 'goodbye' ? 'open' : 'zz'} onHold={props.onLogoHold} />}
+        logo={<Logo blink={false} face={STAGE[props.mode].face} onHold={props.onLogoHold} />}
         stageRef={(el) => {
           stage = el;
         }}

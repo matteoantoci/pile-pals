@@ -82,7 +82,7 @@ describe('the wake-up scene', () => {
     const pulse = goTransforms.find((curve) => curve.loop);
     expect(pop && timesOf(pop)).toEqual([3.8, 4.2, 4.4]);
     expect(pop && valuesOf(pop)).toEqual(['scale(0)', 'scale(1.08)', 'scale(1)']);
-    expect(pulse && timesOf(pulse)).toEqual([4.4, 5.0, 5.6]);
+    expect(pulse && timesOf(pulse)).toEqual([4.4, 4.7, 5.0]);
     expect(pulse && valuesOf(pulse)).toEqual(['scale(1)', 'scale(1.06)', 'scale(1)']);
     expect(pulse?.fill).toBe('none');
     expect(curvesOf(plan, 'zzz-1', 'opacity')).toEqual([]);
@@ -93,6 +93,12 @@ describe('the wake-up scene', () => {
     const plan = wakePlan(landscape, false);
     const logoMove = curveOf(plan, 'logo', 'transform');
     expect(valuesOf(logoMove)[0]).toBe('translate(0px, 199.6px) scale(1)');
+  });
+
+  it('puts each easing on a key that has a next key', () => {
+    const plans = [wakePlan(portrait, false), wakePlan(portrait, true)];
+    const late = plans.flatMap((plan) => plan.filter(({ keys }) => keys.at(-1)?.[2] !== undefined));
+    expect(late).toEqual([]);
   });
 });
 

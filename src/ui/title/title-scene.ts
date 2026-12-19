@@ -5,9 +5,10 @@ import { playFaces, playKeys } from '../motion';
 import { EXIT_AT, GOODBYE_FACES, GOODBYE_SUN_FACES, goodbyePlan } from './goodbye-motion';
 import { playLogoFaces } from './logo';
 import { placeAndExit, placeRound } from './loop';
-import { titleGeometry } from './title-geometry';
+import { bedPose, titleGeometry } from './title-geometry';
 import { nightPlan } from './title-motion';
 import { WAKE_FACES, WAKE_SUN_FACES, wakePlan } from './wake-motion';
+import type { LogoFace } from './logo';
 import type { TitleGeometry } from './title-geometry';
 import type { TitleCurve, TitlePart } from './title-motion';
 
@@ -31,7 +32,7 @@ const SELECTORS: Readonly<Record<TitlePart, string>> = {
 };
 
 /** Sets the px variables of the scene from the box of the real title inside the safe areas. */
-export const applyTitleGeometry = (root: HTMLElement, title: HTMLElement): TitleGeometry => {
+const applyTitleGeometry = (root: HTMLElement, title: HTMLElement): TitleGeometry => {
   const rootBox = root.getBoundingClientRect();
   const box = title.getBoundingClientRect();
   const geometry = titleGeometry(box.width, box.height);
@@ -42,10 +43,7 @@ export const applyTitleGeometry = (root: HTMLElement, title: HTMLElement): Title
   };
   set('--title-top', top);
   set('--title-left', left);
-  root.style.setProperty(
-    '--bed-transform',
-    `translate(0px, ${String(geometry.bedLift)}px) scale(${String(geometry.bedScale)})`
-  );
+  root.style.setProperty('--bed-transform', bedPose(geometry));
   set('--blanket-top', top + geometry.blanketTop);
   set('--moon-left', left + geometry.width - 92);
   set('--moon-top', top + 84);
@@ -80,14 +78,15 @@ export const playTitleCurves = (root: Element, curves: readonly TitleCurve[]): (
   };
 };
 
-type GoodbyeSetup = {
+type StageSetup = {
   readonly root: HTMLElement;
   readonly stage: HTMLElement | undefined;
   readonly geometry: TitleGeometry;
   readonly reduce: boolean;
+  readonly zzzOffset: number;
 };
 
-const playGoodbye = ({ root, stage, geometry, reduce }: GoodbyeSetup): readonly (() => void)[] => {
+const playGoodbye = ({ root, stage, geometry, reduce }: StageSetup): readonly (() => void)[] => {
   playLogoFaces(root, GOODBYE_FACES, reduce);
   playFaces(root, { selector: '.sun-face', sequence: GOODBYE_SUN_FACES, reduce });
   const bottom = stage ? root.getBoundingClientRect().bottom - stage.getBoundingClientRect().top : 0;
@@ -96,11 +95,15 @@ const playGoodbye = ({ root, stage, geometry, reduce }: GoodbyeSetup): readonly 
   return tiles ? [tiles, curves] : [curves];
 };
 
+const playNight = ({ root, reduce, zzzOffset }: StageSetup): readonly (() => void)[] => [
+  playTitleCurves(root, nightPlan(reduce, zzzOffset)),
+];
+
 const playWake = ({
   root,
   geometry,
   reduce,
-}: Pick<GoodbyeSetup, 'root' | 'geometry' | 'reduce'>): readonly (() => void)[] => {
+}: Pick<StageSetup, 'root' | 'geometry' | 'reduce'>): readonly (() => void)[] => {
   playLogoFaces(root, WAKE_FACES, reduce);
   playFaces(root, { selector: '.sun-face', sequence: WAKE_SUN_FACES, reduce });
   return [playTitleCurves(root, wakePlan(geometry, reduce))];
@@ -108,9 +111,58 @@ const playWake = ({
 
 export type TitleStageMode = 'goodbye' | 'night' | 'wake';
 
+type StageSpec = {
+  /** The class of the root. */
+  readonly class: string;
+  /** The sun of the stage shows. */
+  readonly sun: boolean;
+  /** The face of the logo. */
+  readonly face: LogoFace;
+  /** The book button shows. */
+  readonly book: boolean;
+  /** The go button shows. */
+  readonly go: boolean;
+  /** The mats and the layer of the pals show. */
+  readonly mats: boolean;
+  /** Starts the motion of the stage. */
+  readonly play: (setup: StageSetup) => readonly (() => void)[];
+};
+
+export const STAGE: Readonly<Record<TitleStageMode, StageSpec>> = {
+  goodbye: {
+    class: 'goodbye-title',
+    sun: true,
+    face: 'open',
+    book: true,
+    go: false,
+    mats: true,
+    play: playGoodbye,
+  },
+  night: {
+    class: 'night-title',
+    sun: false,
+    face: 'zz',
+    book: false,
+    go: false,
+    mats: false,
+    play: playNight,
+  },
+  wake: {
+    class: 'wake-title',
+    sun: true,
+    face: 'zz',
+    book: true,
+    go: true,
+    mats: true,
+    play: playWake,
+  },
+};
+
 type StageStart = {
   readonly mode: TitleStageMode;
   readonly reduce: boolean;
+  /** The start of the Z shapes on the night title, in seconds from the mount: negative after the goodbye. */
+  readonly zzzOffset?: number | undefined;
   readonly onShown?: (() => void) | undefined;
 };
 
@@ -121,12 +173,13 @@ export const startTitleStage = (root: HTMLElement, stage: HTMLElement | undefine
     return () => undefined;
   }
   const geometry = applyTitleGeometry(root, title);
-  const stops =
-    start.mode === 'goodbye'
-      ? [...playGoodbye({ root, stage, geometry, reduce: start.reduce })]
-      : start.mode === 'wake'
-        ? [...playWake({ root, geometry, reduce: start.reduce })]
-        : [playTitleCurves(root, nightPlan(start.reduce))];
+  const stops = STAGE[start.mode].play({
+    root,
+    stage,
+    geometry,
+    reduce: start.reduce,
+    zzzOffset: start.zzzOffset ?? 0,
+  });
   start.onShown?.();
   return () => {
     for (const stop of stops) {

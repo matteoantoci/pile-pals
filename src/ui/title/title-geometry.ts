@@ -5,37 +5,27 @@
 
 export type TitleGeometry = {
   readonly width: number;
-  readonly height: number;
   readonly blanketTop: number;
   readonly bedScale: number;
-  readonly bedTop: number;
   /** The translateY that moves the logo from its title place to the bed. */
   readonly bedLift: number;
-  readonly eyesY: number;
-  readonly cheeksY: number;
-  readonly waveTop: number;
 };
 
 const LOGO_TOP = 16;
 const LOGO_HEIGHT = 131;
 const EYES_FROM_TOP = 0.4;
-const CHEEKS_FROM_TOP = 64 / 120;
-const WAVE_FROM_TOP = 12;
+
+/** The logo at its place on the title, before or after its move to bed. */
+export const TITLE_POSE = 'translate(0px, 0px) scale(1)';
+
+/** The logo in bed for the title box of the geometry. */
+export const bedPose = (geometry: TitleGeometry): string =>
+  `translate(0px, ${String(geometry.bedLift)}px) scale(${String(geometry.bedScale)})`;
 
 export const titleGeometry = (width: number, height: number): TitleGeometry => {
   const landscape = width > height;
   const blanketTop = landscape ? height - 96 : Math.round(height * 0.74);
   const bedScale = landscape ? 1 : 1.25;
   const bedTop = blanketTop - 26 - EYES_FROM_TOP * LOGO_HEIGHT * bedScale;
-  return {
-    width,
-    height,
-    blanketTop,
-    bedScale,
-    bedTop,
-    bedLift: bedTop - LOGO_TOP,
-    eyesY: bedTop + EYES_FROM_TOP * LOGO_HEIGHT * bedScale,
-    cheeksY: bedTop + CHEEKS_FROM_TOP * LOGO_HEIGHT * bedScale,
-    waveTop: blanketTop + WAVE_FROM_TOP,
-  };
+  return { width, blanketTop, bedScale, bedLift: bedTop - LOGO_TOP };
 };

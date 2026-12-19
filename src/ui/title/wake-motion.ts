@@ -4,10 +4,11 @@
 // yawns and stretches and goes back up, the book returns, and the go button pops in and pulses. At 5 s the normal
 // title loop starts. Reduced motion: every timed move becomes a fade, the face changes cross-fade, and the loops stop.
 
-import { EASE } from '../motion/keys';
-import { fade, move } from './title-motion';
+import { EASE } from '../motion';
+import { bedPose, TITLE_POSE } from './title-geometry';
+import { fade, jumpFade, move } from './title-motion';
 import type { SceneSound } from '../../sound';
-import type { FaceCue } from '../motion/faces';
+import type { FaceCue } from '../motion';
 import type { SunFace } from '../sun/sun-step';
 import type { LogoFaceCue } from './logo';
 import type { TitleGeometry } from './title-geometry';
@@ -27,11 +28,6 @@ export const WAKE_FACES: readonly LogoFaceCue[] = [
 ];
 
 export const WAKE_SUN_FACES: readonly FaceCue<SunFace>[] = [{ face: 'happy', at: 0 }];
-
-const TITLE_POSE = 'translate(0px, 0px) scale(1)';
-
-const bedPose = (geometry: TitleGeometry): string =>
-  `translate(0px, ${String(geometry.bedLift)}px) scale(${String(geometry.bedScale)})`;
 
 const nightGoes = (): readonly TitleCurve[] => [
   fade('moon', [
@@ -54,9 +50,9 @@ const nightGoes = (): readonly TitleCurve[] => [
 
 const wakeSun = (): readonly TitleCurve[] => [
   move('sun', [
-    [0.8, 'translate(-150px, 300px)'],
-    [1.6, 'translate(-130px, 150px)', EASE.sine],
-    [2.6, 'translate(0px, 0px)', EASE.out],
+    [0.8, 'translate(-150px, 300px)', EASE.sine],
+    [1.6, 'translate(-130px, 150px)', EASE.out],
+    [2.6, 'translate(0px, 0px)'],
   ]),
   fade('sun', [
     [3.4, '1'],
@@ -64,11 +60,7 @@ const wakeSun = (): readonly TitleCurve[] => [
   ]),
 ];
 
-const wakeTitle = (geometry: TitleGeometry): readonly TitleCurve[] => [
-  move('blanket', [
-    [1.2, 'translateY(0%)'],
-    [2.4, 'translateY(110%)', EASE.inOut],
-  ]),
+const wakeFades = (): readonly TitleCurve[] => [
   fade('mats', [
     [1.8, '0'],
     [2.4, '1'],
@@ -77,22 +69,29 @@ const wakeTitle = (geometry: TitleGeometry): readonly TitleCurve[] => [
     [3.4, '0'],
     [4.0, '1'],
   ]),
-  move('logo', [
-    [3.4, bedPose(geometry)],
-    [4.2, TITLE_POSE, EASE.inOut],
-  ]),
-  move('logo-body', [
-    [2.55, 'scale(1, 1)'],
-    [2.9, 'scale(0.95, 1.06)', EASE.out],
-    [3.4, 'scale(1, 1)', EASE.out],
-  ]),
-];
-
-const wakeGo = (): readonly TitleCurve[] => [
   fade('go', [
     [3.8, '0'],
     [4.0, '1'],
   ]),
+];
+
+const wakeMoves = (geometry: TitleGeometry): readonly TitleCurve[] => [
+  move('blanket', [
+    [1.2, 'translateY(0%)', EASE.inOut],
+    [2.4, 'translateY(110%)'],
+  ]),
+  move('logo', [
+    [3.4, bedPose(geometry), EASE.inOut],
+    [4.2, TITLE_POSE],
+  ]),
+  move('logo-body', [
+    [2.55, 'scale(1, 1)', EASE.out],
+    [2.9, 'scale(0.95, 1.06)', EASE.out],
+    [3.4, 'scale(1, 1)'],
+  ]),
+];
+
+const wakeGo = (): readonly TitleCurve[] => [
   move('go', [
     [3.8, 'scale(0)', EASE.out],
     [4.2, 'scale(1.08)', EASE.out],
@@ -102,9 +101,9 @@ const wakeGo = (): readonly TitleCurve[] => [
     part: 'go',
     prop: 'transform',
     keys: [
-      [4.4, 'scale(1)'],
-      [5.0, 'scale(1.06)', EASE.sine],
-      [5.6, 'scale(1)', EASE.sine],
+      [4.4, 'scale(1)', EASE.sine],
+      [4.7, 'scale(1.06)', EASE.sine],
+      [5.0, 'scale(1)'],
     ],
     loop: true,
     fill: 'none',
@@ -113,17 +112,19 @@ const wakeGo = (): readonly TitleCurve[] => [
 
 const wakeNormal = (geometry: TitleGeometry): readonly TitleCurve[] => [
   move('moon', [
-    [0, 'translate(0px, 60px)'],
-    [1.6, 'translate(130px, 120px)', EASE.inOut],
+    [0, 'translate(0px, 60px)', EASE.inOut],
+    [1.6, 'translate(130px, 120px)'],
   ]),
   ...nightGoes(),
   ...wakeSun(),
-  ...wakeTitle(geometry),
+  ...wakeFades(),
+  ...wakeMoves(geometry),
   ...wakeGo(),
 ];
 
 const wakeReduced = (geometry: TitleGeometry): readonly TitleCurve[] => [
   ...nightGoes(),
+  ...wakeFades(),
   fade('sun', [
     [0.8, '0'],
     [1.6, '1'],
@@ -134,32 +135,7 @@ const wakeReduced = (geometry: TitleGeometry): readonly TitleCurve[] => [
     [1.2, '1'],
     [2.4, '0'],
   ]),
-  fade('mats', [
-    [1.8, '0'],
-    [2.4, '1'],
-  ]),
-  fade('book', [
-    [3.4, '0'],
-    [4.0, '1'],
-  ]),
-  fade('logo', [
-    [0, '1'],
-    [3.4, '1'],
-    [3.7, '0'],
-    [3.8, '0'],
-    [4.2, '1'],
-  ]),
-  move('logo', [
-    [0, bedPose(geometry)],
-    [3.4, bedPose(geometry)],
-    [3.7, bedPose(geometry)],
-    [3.8, TITLE_POSE],
-    [4.2, TITLE_POSE],
-  ]),
-  fade('go', [
-    [3.8, '0'],
-    [4.0, '1'],
-  ]),
+  ...jumpFade('logo', { from: bedPose(geometry), to: TITLE_POSE }, { out: [3.4, 3.7], back: [3.8, 4.2] }),
 ];
 
 export const wakePlan = (geometry: TitleGeometry, reduce: boolean): readonly TitleCurve[] =>
