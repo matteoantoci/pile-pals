@@ -37,7 +37,7 @@ export const App = (props: { readonly routes: AppRoutes; readonly session: Sessi
         )}
       </Show>
       <Show when={routes.shown() === 'parent'}>
-        <ParentArea onClose={routes.closeParent} />
+        <ParentArea session={session} onOpenNow={routes.openNow} onClose={routes.closeParent} />
       </Show>
     </>
   );

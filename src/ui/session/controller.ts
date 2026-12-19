@@ -2,7 +2,15 @@ import { createSignal } from 'solid-js';
 import { endStage, parentStatus } from '../../model';
 import { counter } from './counter';
 import { stateStore } from './session-state';
-import type { SessionAnswer, SessionEvent, SessionState, SessionStatus, SessionTime, SunStage } from '../../model';
+import type {
+  SessionAnswer,
+  SessionEvent,
+  SessionSettings,
+  SessionState,
+  SessionStatus,
+  SessionTime,
+  SunStage,
+} from '../../model';
 import type { Counter } from './counter';
 import type { SessionPorts } from './ports';
 import type { Accessor, Setter } from 'solid-js';
@@ -34,6 +42,10 @@ export type SessionController = {
   readonly endStage: () => SunStage;
   /** The facts of the status line of the parent area, now. */
   readonly status: () => SessionStatus;
+  /** The session settings of the parent area. */
+  readonly settings: () => SessionSettings;
+  /** Writes the session settings. They apply from the next session, and each change is stored at once. */
+  readonly storeSettings: (next: SessionSettings) => void;
   /** A counted screen shows (true), or a screen that does not count (false). */
   readonly count: (on: boolean) => void;
   /** The normal title shows (true), or it does not show (false). */
@@ -78,6 +90,8 @@ const controllerOf = (ctx: ControllerContext): SessionController => ({
     return endStage(ctx.current(), now, day);
   },
   status: () => parentStatus(ctx.current(), ctx.time()),
+  settings: () => ctx.store.settings(),
+  storeSettings: (next) => ctx.store.storeSettings(next),
   count: (on) => {
     ctx.setCounted(on);
     ctx.setToNight(false);

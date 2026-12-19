@@ -26,5 +26,5 @@ export type SessionPorts = {
   /** The page is visible when the controller starts. */
   readonly visible: boolean;
   /** The stored session state and the settings of the parent area, read at each event. */
-  readonly store: Pick<SessionStore, 'read' | 'write' | 'settings'>;
+  readonly store: Pick<SessionStore, 'read' | 'write' | 'settings' | 'storeSettings'>;
 };
