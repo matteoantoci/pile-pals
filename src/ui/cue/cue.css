@@ -18,7 +18,7 @@
 
 .last-level-cue .cue-sun {
   --x: 0.5;
-  --y: 360px;
+  --y: calc(100% - 400px);
   --d: 160px;
 }
 
@@ -67,7 +67,7 @@
 
 @media (orientation: landscape) {
   .last-level-cue .cue-sun {
-    --y: 210px;
+    --y: calc(100% - 180px);
     --d: 120px;
   }
 
