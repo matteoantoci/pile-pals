@@ -107,7 +107,9 @@ const lastLevel = async ({ page, url, check }: SessionRun): Promise<void> => {
   if (sticker) {
     await tap(page, '.book.reward .go-button');
   }
-  check('last level: the green arrow shows the night title', await shows(page, '.night-title', 2000));
+  check('last level: the green arrow shows the goodbye scene', await shows(page, '.goodbye-title', 2000));
+  check('last level: the goodbye scene has no go button', (await page.$('.go-button')) === null);
+  check('last level: the goodbye scene ends on the night title', await shows(page, '.night-title', 9000));
   check('last level: the night title has no go button', (await page.$('.go-button')) === null);
   check('last level: the state is asleep', (await sessionOf(page)).kind === 'asleep');
   await seedSession({ page, url, seed: null, clearSave: true });
@@ -143,7 +145,13 @@ const reloadAfterHide = async ({ page, url, check }: SessionRun): Promise<void> 
 /** Awake with the day budget used: the normal title turns into the night title, with no go button. */
 const budgetUsed = async ({ page, url, check }: SessionRun): Promise<void> => {
   await seedSession({ page, url, seed: budgetUsedState, clearSave: true });
+  check('budget used: the title-to-night fade shows', await shows(page, '.title-to-night', 2000));
   check('budget used: the night title shows', await shows(page, '.night-title', 2000));
+  const faded = await page.waitForSelector('.title-to-night-title', { hidden: true, timeout: 4000 }).then(
+    () => true,
+    () => false
+  );
+  check('budget used: the title-to-night fade ends on the night title', faded);
   check('budget used: the night title has no go button', (await page.$('.go-button')) === null);
   check('budget used: the state is asleep', (await sessionOf(page)).kind === 'asleep');
   await seedSession({ page, url, seed: null, clearSave: true });

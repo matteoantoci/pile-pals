@@ -1,14 +1,15 @@
-import { createSignal, onSettled, Show } from 'solid-js';
+import { createSignal, onSettled, Show, untrack } from 'solid-js';
+import { isReducedMotion } from '../motion';
 import { ParentCheck } from '../parent/ParentCheck';
-import { Logo } from './logo';
 import { watchSafePoint } from './safe-point';
+import { TitleStage } from './TitleStage';
 import type { JSX } from '@solidjs/web';
 
-// The plain night title (play-sessions spec, "Night title and wake-up"; ticket 05 replaces it with the full scene).
-// A dark screen with the logo, no go button, and no book button. It plays no sound and does not start the title loop.
-// A 3-second hold on the logo shows the parent check. While the rest time runs, a tap does nothing. When the rest
-// time is over, the screen shows a lighter sky, and the next tap sends wake-tap and returns to the normal title.
-// The screen is a safe point for an app update.
+// The night title (play-sessions spec, "Mapping": night title; sleepy pile prototype): the real title layout with the
+// night sky, the stars, the moon, and the logo asleep in bed under the full-width blanket, breathing, with the "Z"
+// shapes. No tiles, no mats, no go button, no book, no title loop, and no sound. A 3-second hold on the visible part
+// of the logo shows the parent check. While the rest time runs, a tap does nothing; when it is over, first light
+// shows, and the next tap sends wake-tap. The screen is a safe point for an app update.
 
 type NightTitleProps = {
   /** The rest time is over: first light shows, and a tap wakes the pals. */
@@ -20,6 +21,7 @@ type NightTitleProps = {
 };
 
 export const NightTitle = (props: NightTitleProps): JSX.Element => {
+  const reduce = untrack(() => isReducedMotion());
   onSettled(watchSafePoint);
   const [checking, setChecking] = createSignal(false);
   // While the parent check shows (also at the release of the logo hold), a tap belongs to the check.
@@ -29,11 +31,16 @@ export const NightTitle = (props: NightTitleProps): JSX.Element => {
     }
   };
   return (
-    <main class={['night-title', { 'night-rest-time-over': props.restTimeOver }]} onPointerUp={tap}>
-      <Logo onHold={() => setChecking(true)} />
+    <TitleStage
+      mode="night"
+      reduce={reduce}
+      restTimeOver={props.restTimeOver}
+      onLogoHold={() => setChecking(true)}
+      onPointerUp={tap}
+    >
       <Show when={checking()}>
         <ParentCheck onPass={() => props.onParent()} onClose={() => setChecking(false)} />
       </Show>
-    </main>
+    </TitleStage>
   );
 };

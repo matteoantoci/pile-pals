@@ -32,17 +32,270 @@
   fill: #f4e9d2;
 }
 
-/* The plain night title (src/ui/title/NightTitle.tsx): a dark screen with the logo. First light is a lighter sky. */
-.night-title {
+/* The real title layout during the night scenes (src/ui/title/TitleStage.tsx, TitleToNight.tsx): the sky layers, the
+   stars, the sun of the goodbye, the moon, the title inside the safe areas, the full-width blanket, and the "Z"
+   shapes, as in the sleepy pile prototype. */
+.title-scene {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
-  background: #101a2c;
+  overflow: hidden;
+  touch-action: none;
+  background-color: var(--table-top);
 }
 
+.goodbye-title {
+  pointer-events: none;
+}
+
+.title-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.title-sky-day {
+  background: #08813a linear-gradient(var(--table-top), var(--table-bottom));
+}
+
+.title-sky-dusk {
+  background: #3b2a7a linear-gradient(#3b2a7a, #9a3f8e 40%, #ef6a4a 72%, #ffb15a);
+  opacity: 0;
+}
+
+.title-sky-night {
+  background: #0e1440 linear-gradient(#0e1440, #1d2463 55%, #2b3170);
+  opacity: 0;
+}
+
+.title-sky-dawn {
+  background: #141a4e linear-gradient(#141a4e, #2c2f6e 50%, #8a5a8a 82%, #f2a978);
+  opacity: 0;
+}
+
+.title-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title-stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.9;
+}
+
+.title-sun {
+  z-index: 1;
+}
+
+.title-moon {
+  position: absolute;
+  z-index: 1;
+  top: var(--moon-top, 0px);
+  left: var(--moon-left, 0px);
+  width: 64px;
+  height: 64px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title-moon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The safe-area box of the real title inside the scene, as #app gives it to the normal title. */
+.title-safe {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: var(--inset-top, env(safe-area-inset-top, 0px)) var(--inset-right, env(safe-area-inset-right, 0px))
+    var(--bottom-reserve) var(--inset-left, env(safe-area-inset-left, 0px));
+}
+
+/* The space of the go button in a scene that does not show it, so that the mats stay in their place. */
+.title-go-space {
+  width: 112px;
+  height: 112px;
+}
+
+.title-blanket {
+  position: absolute;
+  z-index: 3;
+  top: var(--blanket-top, 0px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateY(110%);
+}
+
+.title-blanket-svg {
+  position: absolute;
+  top: 0;
+  left: -10px;
+  width: calc(100% + 20px);
+  height: 70px;
+  overflow: visible;
+}
+
+.title-blanket-cloth {
+  fill: #5a4fb0;
+}
+
+.title-blanket-edge {
+  fill: none;
+  stroke: #1d1d1f;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.title-blanket-tail {
+  position: absolute;
+  top: 64px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background:
+    radial-gradient(circle, #c9c3ff 3px, transparent 4px) 28px 20px / 56px 48px,
+    #5a4fb0;
+}
+
+.title-zzz {
+  position: absolute;
+  z-index: 4;
+  color: #fff8c8;
+  font:
+    900 26px system-ui,
+    sans-serif;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title-zzz-1 {
+  top: var(--zzz-y1, 0px);
+  left: var(--zzz-x1, 0px);
+}
+
+.title-zzz-2 {
+  top: var(--zzz-y2, 0px);
+  left: var(--zzz-x2, 0px);
+  font-size: 20px;
+}
+
+.goodbye-title .title-sky-day {
+  opacity: 1;
+}
+
+.goodbye-title .title-moon {
+  transform: translateY(60px);
+}
+
+/* The night title: the night sky, the sleeping logo in bed under the blanket, and the "Z" shapes. */
+.night-title {
+  background-color: #0e1440;
+}
+
+.night-title .title-sky-day {
+  opacity: 0;
+}
+
+.night-title .title-sky-night {
+  opacity: 1;
+}
+
+.night-title .title-stars {
+  opacity: 1;
+}
+
+.night-title .title-moon {
+  opacity: 1;
+}
+
+.night-title .title-blanket {
+  transform: none;
+}
+
+.night-title .logo {
+  transform: var(--bed-transform, none);
+  transform-origin: 50% 0;
+}
+
+/* First light: the dawn sky, fewer stars, and the low moon. */
 .night-title.night-rest-time-over {
-  background: #243a5e;
+  background-color: #141a4e;
+}
+
+.night-title.night-rest-time-over .title-sky-night {
+  opacity: 0;
+}
+
+.night-title.night-rest-time-over .title-sky-dawn {
+  opacity: 1;
+}
+
+.night-title.night-rest-time-over .title-stars {
+  opacity: 0.4;
+}
+
+.night-title.night-rest-time-over .title-moon {
+  transform: translateY(60px);
+}
+
+/* The title logo owns its place (the bed move), and its body breathes. */
+.title .logo {
+  transform-origin: 50% 0;
+}
+
+.logo-body {
+  transform-box: view-box;
+  transform-origin: 66px 112px;
+}
+
+/* Reduced motion: the loops stop and the timed moves become fades; the Z shapes stay still. */
+.title-reduce .title-zzz {
+  opacity: 0.85;
+}
+
+.goodbye-title.title-reduce .title-moon,
+.goodbye-title.title-reduce .title-blanket,
+.goodbye-title.title-reduce .title-sun {
+  transform: none;
+}
+
+/* The cross-fade from the title to the night title (src/ui/title/TitleToNight.tsx): the night title fades in over
+   the picture of the title in 2 s, with no sound. Reduced motion gives the same fade. */
+.title-to-night {
+  position: fixed;
+  inset: 0;
+  background: var(--table-top) var(--table);
+}
+
+.title-to-night-title {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.title-to-night-night {
+  position: absolute;
+  inset: 0;
+  animation: title-to-night 2s ease-in-out both;
+}
+
+@keyframes title-to-night {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .logo-card-middle {

@@ -1,9 +1,9 @@
 import { createSignal, onSettled, Show } from 'solid-js';
-import { GoButton } from '../go-button';
 import { ParentCheck } from '../parent/ParentCheck';
 import { Logo } from './logo';
 import { runTitleLoop } from './loop';
 import { watchSafePoint } from './safe-point';
+import { TitleLayout, TitleStageContent } from './TitleLayout';
 import type { JSX } from '@solidjs/web';
 
 // The title scene (spec Module 10): the logo, the pals that hop and fall into 3 small piles, and the green
@@ -21,17 +21,6 @@ export type TitleProps = {
   readonly onParent: () => void;
 };
 
-/** The book icon: a closed book with a star on the cover. */
-const BookButton = (props: { readonly onOpen: () => void }): JSX.Element => (
-  <button type="button" class="book-button" aria-label="Sticker book" onClick={() => props.onOpen()}>
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <rect class="book-cover" x="22" y="14" width="60" height="74" rx="8" />
-      <rect class="book-spine" x="22" y="14" width="12" height="74" rx="4" />
-      <path class="book-star" d="M58 32 L63 44 L76 45 L66 53 L69 66 L58 59 L47 66 L50 53 L40 45 L53 44 Z" />
-    </svg>
-  </button>
-);
-
 export const TitleScene = (props: TitleProps): JSX.Element => {
   let stage: HTMLElement | undefined;
   const [checking, setChecking] = createSignal(false);
@@ -44,28 +33,18 @@ export const TitleScene = (props: TitleProps): JSX.Element => {
     };
   });
   return (
-    <main class="title">
-      <header class="title-top">
-        <Logo onHold={() => setChecking(true)} />
-        <BookButton onOpen={() => props.onOpenBook()} />
-      </header>
-      <section
-        class="title-stage"
-        ref={(el) => {
-          stage = el;
-        }}
-      >
-        <div class="title-piles" aria-hidden="true">
-          <div class="title-pile" />
-          <div class="title-pile" />
-          <div class="title-pile" />
-        </div>
-        <div class="title-pals" />
-      </section>
-      <GoButton onGo={() => props.onGo()} />
+    <TitleLayout
+      logo={<Logo onHold={() => setChecking(true)} />}
+      onOpenBook={() => props.onOpenBook()}
+      onGo={() => props.onGo()}
+      stage={<TitleStageContent />}
+      stageRef={(el) => {
+        stage = el;
+      }}
+    >
       <Show when={checking()}>
         <ParentCheck onPass={() => props.onParent()} onClose={() => setChecking(false)} />
       </Show>
-    </main>
+    </TitleLayout>
   );
 };

@@ -22,7 +22,14 @@ export const App = (props: { readonly routes: AppRoutes; readonly session: Sessi
   return (
     <>
       <Show when={routes.shown() === 'title'}>
-        <TitleRoute session={session} onGo={routes.play} onOpenBook={openBook} onParent={routes.openParent} />
+        <TitleRoute
+          session={session}
+          goodbye={routes.goodbye()}
+          onGoodbyeDone={routes.endGoodbye}
+          onGo={routes.play}
+          onOpenBook={openBook}
+          onParent={routes.openParent}
+        />
       </Show>
       <Show when={routes.shown() === 'level' ? level() : undefined} keyed>
         {(current) => (

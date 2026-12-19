@@ -98,7 +98,7 @@ const LogoFaces = (props: { readonly face: () => LogoFace; readonly eyes: (el: S
 );
 
 export const Logo = (props: {
-  readonly onHold?: () => void;
+  readonly onHold?: (() => void) | undefined;
   readonly face?: LogoFace;
   readonly blink?: boolean;
   readonly class?: string;
@@ -127,15 +127,17 @@ export const Logo = (props: {
       onContextMenu={(event) => event.preventDefault()}
       ref={(el) => props.ref?.(el)}
     >
-      <Cards />
-      <ellipse class="logo-cheek" cx="46" cy="64" rx="5" ry="3" />
-      <ellipse class="logo-cheek" cx="86" cy="64" rx="5" ry="3" />
-      <LogoFaces
-        face={face}
-        eyes={(el) => {
-          eyes = el;
-        }}
-      />
+      <g class="logo-body">
+        <Cards />
+        <ellipse class="logo-cheek" cx="46" cy="64" rx="5" ry="3" />
+        <ellipse class="logo-cheek" cx="86" cy="64" rx="5" ry="3" />
+        <LogoFaces
+          face={face}
+          eyes={(el) => {
+            eyes = el;
+          }}
+        />
+      </g>
     </svg>
   );
 };

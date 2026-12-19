@@ -28,6 +28,8 @@ export type AppRoutes = {
   readonly screen: Accessor<Screen>;
   readonly shown: Accessor<AppScreen>;
   readonly lastLevel: Accessor<boolean>;
+  readonly goodbye: Accessor<boolean>;
+  readonly endGoodbye: () => void;
   readonly sun: Accessor<SunView>;
   readonly play: () => void;
   readonly showSticker: () => void;
@@ -77,6 +79,7 @@ const enterLevel = (nav: Navigation, level: GameState, restored: boolean): boole
 export const createAppRoutes = (session: SessionController, restored: GameState | undefined): AppRoutes => {
   const [screen, setScreen] = createSignal<Screen>({ name: 'title' });
   const [lastLevel, setLastLevel] = createSignal(false);
+  const [goodbye, setGoodbye] = createSignal(false);
   const [sun, setSun] = createSignal<SunView>({ stage: 'day', step: null });
   const nav: Navigation = { session, setSun, setLastLevel, setScreen };
 
@@ -98,9 +101,11 @@ export const createAppRoutes = (session: SessionController, restored: GameState 
   };
 
   const leaveLevel = (): void => {
-    if (lastLevel()) {
+    const last = lastLevel();
+    if (last) {
       session.send('goodbye');
     }
+    setGoodbye(last);
     session.count(false);
     setScreen({ name: 'title' });
   };
@@ -109,6 +114,8 @@ export const createAppRoutes = (session: SessionController, restored: GameState 
     screen,
     shown: () => shownScreen(screen().name, session.state()),
     lastLevel,
+    goodbye,
+    endGoodbye: () => setGoodbye(false),
     sun,
     play,
     showSticker,
