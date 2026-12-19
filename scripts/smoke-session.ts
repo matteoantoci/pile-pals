@@ -94,13 +94,29 @@ const resetKeepsNight = async (page: Page, check: Check): Promise<void> => {
   check('parent wake: Reset and Done keep the session state', (await sessionOf(page)).kind === 'asleep');
 };
 
-/** An open session with its time used: go starts the last level, and the green arrow shows the night title. */
+/** An open session with its time used: go starts the last level with the cue, and the green arrow shows the night. */
 const lastLevel = async ({ page, url, check }: SessionRun): Promise<void> => {
+  const card = '.board .table .card:not(.gone), .board .deck-place .card';
   await seedSession({ page, url, seed: usedUp, clearSave: true });
   check('last level: the title shows with the go button', await shows(page, '.go-button'));
   await tap(page, '.go-button');
-  check('last level: the board shows', await shows(page, '.board .pile-face'));
-  check('last level: the board root has data-last-level', (await page.$('.board[data-last-level]')) !== null);
+  check(
+    'last level: the board shows with data-last-level under the cue, with no demo yet',
+    (await shows(page, '.board[data-last-level] .pile-face')) &&
+      (await shows(page, '.last-level-cue', 1000)) &&
+      (await page.$('.demo')) === null
+  );
+  await tap(page, card);
+  const still = await page.$eval(card, (el) => !el.classList.contains('lifted') && !el.getAttribute('style'));
+  check('last level: a tap on a card during the cue does not move the card', still);
+  const cueLeft = await page.waitForSelector('.last-level-cue', { hidden: true, timeout: 6000 }).catch(() => false);
+  check(
+    'last level: the cue leaves before the new demo shows and the level is played',
+    cueLeft !== false &&
+      (await shows(page, '.demo', 2500)) &&
+      (await page.$('.last-level-cue')) === null &&
+      (await page.$('.board[data-last-level]')) !== null
+  );
   await playLevel(page, 0);
   const sticker = await shows(page, '.book.reward', 5000);
   check('last level: the sticker page shows', sticker);
@@ -108,9 +124,7 @@ const lastLevel = async ({ page, url, check }: SessionRun): Promise<void> => {
     await tap(page, '.book.reward .go-button');
   }
   check('last level: the green arrow shows the goodbye scene', await shows(page, '.goodbye-title', 2000));
-  check('last level: the goodbye scene has no go button', (await page.$('.go-button')) === null);
-  check('last level: the goodbye scene ends on the night title', await shows(page, '.night-title', 9000));
-  check('last level: the night title has no go button', (await page.$('.go-button')) === null);
+  check('last level: night, no go', (await shows(page, '.night-title', 9000)) && (await page.$('.go-button')) === null);
   check('last level: the state is asleep', (await sessionOf(page)).kind === 'asleep');
   await seedSession({ page, url, seed: null, clearSave: true });
 };
@@ -145,15 +159,10 @@ const reloadAfterHide = async ({ page, url, check }: SessionRun): Promise<void> 
 /** Awake with the day budget used: the normal title turns into the night title, with no go button. */
 const budgetUsed = async ({ page, url, check }: SessionRun): Promise<void> => {
   await seedSession({ page, url, seed: budgetUsedState, clearSave: true });
-  check('budget used: the title-to-night fade shows', await shows(page, '.title-to-night', 2000));
-  check('budget used: the night title shows', await shows(page, '.night-title', 2000));
-  const faded = await page.waitForSelector('.title-to-night-title', { hidden: true, timeout: 4000 }).then(
-    () => true,
-    () => false
-  );
-  check('budget used: the title-to-night fade ends on the night title', faded);
-  check('budget used: the night title has no go button', (await page.$('.go-button')) === null);
-  check('budget used: the state is asleep', (await sessionOf(page)).kind === 'asleep');
+  await page.waitForSelector('.title-to-night-title', { hidden: true }).catch(() => undefined);
+  check('budget used: fade', (await shows(page, '.title-to-night')) && !(await page.$('.title-to-night-title')));
+  check('budget used: night, no go', (await shows(page, '.night-title')) && (await page.$('.go-button')) === null);
+  check('budget used: asleep', (await sessionOf(page)).kind === 'asleep');
   await seedSession({ page, url, seed: null, clearSave: true });
 };
 

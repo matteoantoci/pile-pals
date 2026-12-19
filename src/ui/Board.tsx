@@ -1,10 +1,11 @@
 import { createSignal, flush, For, Show, untrack } from 'solid-js';
 import { apply, dropCard, isFinished, MAX_COLUMNS, openCards, pileProgress, placeAnchor, tapDeck } from '../model';
 import { saveGame } from '../shell/save';
-import { boardLifecycle } from './board-lifecycle';
 import { RewardPage } from './book';
 import { celebrateLevel, parade } from './celebration';
 import { startCoach } from './coach';
+import { startCueBoard } from './cue/cue-board';
+import { LastLevelCue } from './cue/LastLevelCue';
 import { PileView } from './pile';
 import { playEventSounds } from './sounds';
 import { DeckView, raiseCard, TableView } from './table';
@@ -169,11 +170,13 @@ export const Board = (props: {
     untrack(() => props.initial),
     () => props.onStickerShow()
   );
-  const soundGate = boardLifecycle(
-    untrack(() => props.askTap),
+  const { cue, gate } = startCueBoard({
+    lastLevel: untrack(() => props.lastLevel),
+    restored: untrack(() => props.askTap),
+    level: untrack(() => props.initial),
     coach,
-    current
-  );
+    current,
+  });
 
   // One grid for the whole board (styles.css): from top to bottom, the deck row, the slot row, and the columns.
   // Slot i is above column i for the grid only. The table draws each dealt card in a fixed place. A card that left
@@ -196,7 +199,10 @@ export const Board = (props: {
       <Show when={reward()}>
         <RewardPage book={state().book} act={act} done={props.onLeave} sun={props.sun} />
       </Show>
-      <soundGate.View />
+      <Show when={cue.visible()}>
+        <LastLevelCue pals={cue.pals} onDone={cue.done} />
+      </Show>
+      <gate.View />
     </main>
   );
 };

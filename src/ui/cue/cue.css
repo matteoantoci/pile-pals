@@ -1,0 +1,100 @@
+/* The last-level cue (LastLevelCue.tsx), as in the sleepy pile prototype (`?s=cue`): a full-screen sunset sky, the
+   big sun on the horizon behind a green hill, the big logo with heavy lids above it, and 3 emoji pals on the hill.
+   Portrait only: the layout above the board takes every touch until the cue leaves. It sits above the board, the
+   demo hand (1550), and the parade (1500), and below the sound gate (1580) and the sticker page (1600). */
+.last-level-cue {
+  position: fixed;
+  inset: 0;
+  z-index: 1560;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.cue-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#3b2a7a, #9a3f8e 40%, #ef6a4a 72%, #ffb15a);
+}
+
+.last-level-cue .cue-sun {
+  --x: 0.5;
+  --y: 360px;
+  --d: 160px;
+}
+
+.cue-hills {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 300px;
+  pointer-events: none;
+}
+
+.last-level-cue .cue-logo {
+  position: absolute;
+  top: 90px;
+  left: 50%;
+  width: 170px;
+  height: auto;
+  margin-left: -85px;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.last-level-cue .cue-pal {
+  position: absolute;
+  bottom: 110px;
+  width: 96px;
+  height: auto;
+  pointer-events: none;
+}
+
+.last-level-cue .cue-pal-0 {
+  left: calc(18% - 48px);
+}
+
+.last-level-cue .cue-pal-1 {
+  left: calc(50% - 48px);
+}
+
+.last-level-cue .cue-pal-2 {
+  left: calc(82% - 48px);
+}
+
+@media (orientation: landscape) {
+  .last-level-cue .cue-sun {
+    --y: 210px;
+    --d: 120px;
+  }
+
+  .cue-hills {
+    height: 140px;
+  }
+
+  .last-level-cue .cue-logo {
+    top: 18px;
+    width: 120px;
+    margin-left: -60px;
+  }
+
+  .last-level-cue .cue-pal {
+    bottom: 30px;
+    width: 72px;
+  }
+
+  .last-level-cue .cue-pal-0 {
+    left: calc(18% - 36px);
+  }
+
+  .last-level-cue .cue-pal-1 {
+    left: calc(50% - 36px);
+  }
+
+  .last-level-cue .cue-pal-2 {
+    left: calc(82% - 36px);
+  }
+}
