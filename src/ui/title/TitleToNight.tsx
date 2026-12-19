@@ -1,4 +1,5 @@
 import { createSignal, onSettled, Show } from 'solid-js';
+import { canceled, EASE, playKeys } from '../motion';
 import { Logo } from './logo';
 import { placeRound } from './loop';
 import { TITLE_TO_NIGHT_SEC } from './title-motion';
@@ -36,12 +37,18 @@ const TitlePicture = (): JSX.Element => {
 
 export const TitleToNight = (props: { readonly children: JSX.Element }): JSX.Element => {
   const [faded, setFaded] = createSignal(false);
-  const end = (event: AnimationEvent): void => {
-    // The animations of the night title also bubble up to this layer.
-    if (event.target === event.currentTarget) {
-      setFaded(true);
+  let night: HTMLDivElement | undefined;
+  onSettled(() => {
+    if (!night) {
+      return undefined;
     }
-  };
+    const fade = playKeys(night, 'opacity', [
+      [0, '0', EASE.inOut],
+      [TITLE_TO_NIGHT_SEC, '1'],
+    ]);
+    fade?.finished.then(() => setFaded(true), canceled);
+    return () => fade?.cancel();
+  });
   return (
     <div class="title-to-night">
       <Show when={!faded()}>
@@ -51,8 +58,9 @@ export const TitleToNight = (props: { readonly children: JSX.Element }): JSX.Ele
       </Show>
       <div
         class="title-to-night-night"
-        style={{ 'animation-duration': `${String(TITLE_TO_NIGHT_SEC)}s` }}
-        onAnimationEnd={end}
+        ref={(el) => {
+          night = el;
+        }}
       >
         {props.children}
       </div>

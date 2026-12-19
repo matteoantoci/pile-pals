@@ -347,17 +347,6 @@
 .title-to-night-night {
   position: absolute;
   inset: 0;
-  animation: title-to-night 2s ease-in-out both;
-}
-
-@keyframes title-to-night {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
 }
 
 .logo-card-middle {
