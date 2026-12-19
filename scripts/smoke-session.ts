@@ -159,6 +159,7 @@ const reloadAfterHide = async ({ page, url, check }: SessionRun): Promise<void> 
 /** Awake with the day budget used: the normal title turns into the night title, with no go button. */
 const budgetUsed = async ({ page, url, check }: SessionRun): Promise<void> => {
   await seedSession({ page, url, seed: budgetUsedState, clearSave: true });
+  check('budget used: fade shows', await shows(page, '.title-to-night-title', 2000));
   await page.waitForSelector('.title-to-night-title', { hidden: true }).catch(() => undefined);
   check('budget used: fade', (await shows(page, '.title-to-night')) && !(await page.$('.title-to-night-title')));
   check('budget used: night, no go', (await shows(page, '.night-title')) && (await page.$('.go-button')) === null);
