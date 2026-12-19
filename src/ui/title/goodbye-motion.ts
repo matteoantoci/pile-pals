@@ -6,7 +6,7 @@
 
 import { EASE } from '../motion';
 import { bedPose, TITLE_POSE } from './title-geometry';
-import { breatheAt, fade, jumpFade, move, zzzAt } from './title-motion';
+import { breatheAt, fade, jumpFade, MOON_HOME, MOON_LOW, move, SUN_SET_PATH, zzzAt } from './title-motion';
 import type { SceneSound } from '../../sound';
 import type { FaceCue } from '../motion';
 import type { SunFace } from '../sun/sun-step';
@@ -71,13 +71,13 @@ const goodbyeMoves = (geometry: TitleGeometry): readonly TitleCurve[] => [
     [2.6, bedPose(geometry)],
   ]),
   move('sun', [
-    [2.6, 'translate(0px, 0px)', EASE.sine],
-    [3.8, 'translate(-130px, 150px)'],
-    [4.6, 'translate(-150px, 300px)'],
+    [2.6, SUN_SET_PATH.place, EASE.sine],
+    [3.8, SUN_SET_PATH.bend],
+    [4.6, SUN_SET_PATH.out],
   ]),
   move('moon', [
-    [4.4, 'translate(0px, 60px)', EASE.out],
-    [5.6, 'translate(0px, 0px)'],
+    [4.4, MOON_LOW, EASE.out],
+    [5.6, MOON_HOME],
   ]),
   move('blanket', [
     [5.2, 'translateY(110%)', EASE.out],

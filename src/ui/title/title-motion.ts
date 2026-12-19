@@ -138,10 +138,10 @@ export const nightPlan = (reduce: boolean, zzzOffset = 0): readonly TitleCurve[]
 export const firstLightPlan = (over: boolean, reduce: boolean): readonly TitleCurve[] => {
   const from = over ? '1' : '0';
   const to = over ? '0' : '1';
-  const starsFrom = over ? '1' : '0.4';
-  const starsTo = over ? '0.4' : '1';
-  const moonFrom = over ? 'translate(0px, 0px)' : 'translate(0px, 60px)';
-  const moonTo = over ? 'translate(0px, 60px)' : 'translate(0px, 0px)';
+  const starsFrom = over ? '1' : STARS_DIM;
+  const starsTo = over ? STARS_DIM : '1';
+  const moonFrom = over ? MOON_HOME : MOON_LOW;
+  const moonTo = over ? MOON_LOW : MOON_HOME;
   const common: TitleCurve[] = [
     fade('sky-night', [
       [0, from],

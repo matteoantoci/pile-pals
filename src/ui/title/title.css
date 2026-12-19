@@ -62,7 +62,7 @@
 }
 
 .title-sky-dusk {
-  background: #3b2a7a linear-gradient(#3b2a7a, #9a3f8e 40%, #ef6a4a 72%, #ffb15a);
+  background: #3b2a7a var(--sky-sunset);
   opacity: 0;
 }
 
@@ -200,12 +200,15 @@
   transform: translateY(60px);
 }
 
-/* The night title: the night sky, the sleeping logo in bed under the blanket, and the "Z" shapes. */
-.night-title {
+/* The night title and the start of the wake-up scene: the night sky, the sleeping logo in bed under the blanket,
+   and the "Z" shapes. */
+.night-title,
+.wake-title {
   background-color: #0e1440;
 }
 
-.night-title .title-sky-day {
+.night-title .title-sky-day,
+.wake-title .title-sky-day {
   opacity: 0;
 }
 
@@ -213,41 +216,45 @@
   opacity: 1;
 }
 
-.night-title .title-stars {
+.night-title .title-stars,
+.wake-title .title-stars {
   opacity: 1;
 }
 
-.night-title .title-moon {
+.night-title .title-moon,
+.wake-title .title-moon {
   opacity: 1;
 }
 
-.night-title .title-blanket {
+.night-title .title-blanket,
+.wake-title .title-blanket {
   transform: none;
 }
 
-.night-title .logo {
+.night-title .logo,
+.wake-title .logo {
   transform: var(--bed-transform, none);
   transform-origin: 50% 0;
 }
 
-/* First light: the dawn sky, fewer stars, and the low moon. */
-.night-title.night-rest-time-over {
+/* First light: the dawn sky, fewer stars, and the low moon. The wake-up scene starts in it. */
+.night-rest-time-over {
   background-color: #141a4e;
 }
 
-.night-title.night-rest-time-over .title-sky-night {
+.night-rest-time-over .title-sky-night {
   opacity: 0;
 }
 
-.night-title.night-rest-time-over .title-sky-dawn {
+.night-rest-time-over .title-sky-dawn {
   opacity: 1;
 }
 
-.night-title.night-rest-time-over .title-stars {
+.night-rest-time-over .title-stars {
   opacity: 0.4;
 }
 
-.night-title.night-rest-time-over .title-moon {
+.night-rest-time-over .title-moon {
   transform: translateY(60px);
 }
 
@@ -257,46 +264,12 @@
   pointer-events: none;
 }
 
-.wake-title .title-sky-day {
-  opacity: 0;
-}
-
-.wake-title .title-sky-dusk {
-  opacity: 0;
-}
-
-.wake-title .title-sky-night {
-  opacity: 0;
-}
-
-.wake-title .title-sky-dawn {
-  opacity: 1;
-}
-
-.wake-title .title-stars {
-  opacity: 0.4;
-}
-
-.wake-title .title-moon {
-  opacity: 1;
-  transform: translateY(60px);
-}
-
 .wake-title .title-sun {
   opacity: 1;
 }
 
 .wake-title:not(.title-reduce) .title-sun {
   transform: translate(-150px, 300px);
-}
-
-.wake-title .title-blanket {
-  transform: none;
-}
-
-.wake-title .logo {
-  transform: var(--bed-transform, none);
-  transform-origin: 50% 0;
 }
 
 .wake-title .book-button,

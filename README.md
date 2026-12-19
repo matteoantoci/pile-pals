@@ -57,14 +57,14 @@ pnpm smoke       # build, then drive the main flows in headless Chrome
 
 ### 🗺️ Where things are
 
-| Path           | What it holds                                                                                   |
-| -------------- | ----------------------------------------------------------------------------------------------- |
+| Path           | What it holds                                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/model/`   | The headless game model: levels, moves, stickers, and the save. The tests cover it and the DOM-free timing, text, and storage modules. |
-| `src/ui/`      | The board, the title scene, the sticker book, and the parent area                               |
-| `src/sound/`   | The audio engine and the shipped sound levels                                                   |
-| `src/shell/`   | Save, restore, updates, and the page lifecycle                                                  |
-| `scripts/`     | The content pipeline, the audio pipeline, and the smoke run                                     |
-| `docs/agents/` | Notes for coding agents, including the iPhone rules that Chromium cannot show                   |
+| `src/ui/`      | The board, the title scene, the sticker book, and the parent area                                                                      |
+| `src/sound/`   | The audio engine and the shipped sound levels                                                                                          |
+| `src/shell/`   | Save, restore, updates, and the page lifecycle                                                                                         |
+| `scripts/`     | The content pipeline, the audio pipeline, and the smoke run                                                                            |
+| `docs/agents/` | Notes for coding agents, including the iPhone rules that Chromium cannot show                                                          |
 
 ## 🙏 Credits
 

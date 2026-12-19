@@ -34,7 +34,7 @@
 }
 
 .sky-sunset {
-  background: linear-gradient(#3b2a7a, #9a3f8e 40%, #ef6a4a 72%, #ffb15a);
+  background: var(--sky-sunset);
 }
 
 .sky-hills {

@@ -34,7 +34,7 @@ const Sky = (props: { readonly stage: SunStage; readonly from?: boolean }): JSX.
 
 const Hills = (): JSX.Element => (
   <svg class="sky-hills" viewBox="0 0 390 44" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 44 V30 C70 24 140 22 200 24 S330 16 390 14 V44Z" fill="#0a6a31" />
+    <path d="M0 44 V30 C70 24 140 22 200 24 S330 16 390 14 V44Z" fill="var(--hill)" />
     <path d="M0 44 V35 C80 30 170 36 260 33 S360 30 390 31 V44Z" fill="#08813a" />
   </svg>
 );

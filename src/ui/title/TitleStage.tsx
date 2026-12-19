@@ -1,5 +1,6 @@
 import { createEffect, onCleanup, onSettled, Show } from 'solid-js';
 import { Sun } from '../sun/Sun';
+import { SUN_COLORS } from '../sun/sun-step';
 import { GOODBYE_SUN_FACES } from './goodbye-motion';
 import { Logo } from './logo';
 import { firstLightPlan } from './title-motion';
@@ -40,7 +41,7 @@ const TitleSky = (props: { readonly sun: boolean }): JSX.Element => (
       <Sun
         class="title-sun"
         faces={GOODBYE_SUN_FACES.map((cue) => cue.face)}
-        color="#ffd84a"
+        color={SUN_COLORS.day}
         rays={1}
         style="--x:0;--y:calc(var(--title-top, 0px) + 76px);--d:56px;left:calc(var(--title-left, 0px) + 28px)"
       />

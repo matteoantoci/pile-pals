@@ -6,7 +6,7 @@
 
 import { EASE } from '../motion';
 import { bedPose, TITLE_POSE } from './title-geometry';
-import { fade, jumpFade, move } from './title-motion';
+import { fade, jumpFade, MOON_LOW, move, STARS_DIM, SUN_SET_PATH } from './title-motion';
 import type { SceneSound } from '../../sound';
 import type { FaceCue } from '../motion';
 import type { SunFace } from '../sun/sun-step';
@@ -35,7 +35,7 @@ const nightGoes = (): readonly TitleCurve[] => [
     [1.6, '0'],
   ]),
   fade('stars', [
-    [0, '0.4'],
+    [0, STARS_DIM],
     [1.2, '0'],
   ]),
   fade('sky-dawn', [
@@ -50,9 +50,9 @@ const nightGoes = (): readonly TitleCurve[] => [
 
 const wakeSun = (): readonly TitleCurve[] => [
   move('sun', [
-    [0.8, 'translate(-150px, 300px)', EASE.sine],
-    [1.6, 'translate(-130px, 150px)', EASE.out],
-    [2.6, 'translate(0px, 0px)'],
+    [0.8, SUN_SET_PATH.out, EASE.sine],
+    [1.6, SUN_SET_PATH.bend, EASE.out],
+    [2.6, SUN_SET_PATH.place],
   ]),
   fade('sun', [
     [3.4, '1'],
@@ -112,7 +112,7 @@ const wakeGo = (): readonly TitleCurve[] => [
 
 const wakeNormal = (geometry: TitleGeometry): readonly TitleCurve[] => [
   move('moon', [
-    [0, 'translate(0px, 60px)', EASE.inOut],
+    [0, MOON_LOW, EASE.inOut],
     [1.6, 'translate(130px, 120px)'],
   ]),
   ...nightGoes(),

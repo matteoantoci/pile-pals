@@ -4,6 +4,9 @@
   --table-top: #08813a;
   --table-bottom: #0e9e54;
   --table: linear-gradient(var(--table-top), var(--table-bottom));
+  /* The sky of the sunset screens and the green of the hills. */
+  --sky-sunset: linear-gradient(#3b2a7a, #9a3f8e 40%, #ef6a4a 72%, #ffb15a);
+  --hill: #0a6a31;
   /* A picture card: the face, the thin cream inner line, and the light grey bottom edge. */
   --card: #fffdf9;
   --card-line: #efe3c8;
