@@ -1,14 +1,6 @@
-// The play sessions in the smoke run (scripts/smoke.ts; play-sessions spec, "Testing Decisions"). These steps run
-// after the other online steps, and before the offline step, which stays last. Each scenario clears the session keys
-// and the save before and after it, so the other steps never meet a night title or a last level. The page clock
-// starts at 10:00, so the stop time never stops a step.
-// - `lastLevel`: an open session with `used >= limit`; go starts a level with `data-last-level` on the board root;
-//   finish the level; the green arrow of the sticker page shows the night title with no go button.
-// - `reloadAfterHide`: go opens a session; play part of a level; hide the page; reload: the open session and its used
-//   time stay.
-// - `budgetUsed`: awake pals with the day budget used; the title shows the night title.
-// - `parentWake`: asleep for 1 h more; a reload, Reset, and Done keep the night title; "Open a new session now"
-//   and Done play the wake-up scene on the title and the go button returns.
+// The play sessions in the smoke run (scripts/smoke.ts; play-sessions spec, "Testing Decisions"). Each scenario
+// clears the session keys and the save before and after it. The page clock starts at 10:00, so the stop time never
+// stops a step. The scenarios: `lastLevel`, `reloadAfterHide`, `budgetUsed`, `parentWake`, and `wakeTap`.
 
 import { playLevel, setVisibility, shows, tap, wait } from './smoke-page.ts';
 import { asleepHour, budgetUsed as budgetUsedState, seedSession, sessionOf, usedUp } from './smoke-session-store.ts';
@@ -27,14 +19,6 @@ const typeDigits = async (page: Page, digits: string): Promise<void> => {
   await typeDigits(page, digits.slice(1));
 };
 
-/** The release of the logo hold can tap the digit behind the finger. Two deletes clear the answer field. */
-const clearParentAnswer = async (page: Page): Promise<void> => {
-  await tap(page, '.parent-pad button[aria-label="Delete"]');
-  await wait(100);
-  await tap(page, '.parent-pad button[aria-label="Delete"]');
-  await wait(100);
-};
-
 /** A press of 3.2 s on the logo opens the parent check, and the right answer opens the parent area. */
 const openParentArea = async (page: Page, check: Check): Promise<boolean> => {
   const box = await (await page.$('.logo'))?.boundingBox();
@@ -45,13 +29,14 @@ const openParentArea = async (page: Page, check: Check): Promise<boolean> => {
   await page.touchscreen.touchStart(box.x + box.width / 2, box.y + box.height / 2);
   await wait(3200);
   await page.touchscreen.touchEnd();
+  await wait(100);
   check('parent check: the check shows', (await page.$('.parent-check')) !== null);
+  const shownAnswer = await page.$eval('.parent-problem output', (el) => el.textContent);
+  check('parent check: the release of the logo hold adds no digit', shownAnswer === '?');
   const answer = await page.$eval('.parent-problem', (el) => {
     const [left = 0, right = 0] = (el.textContent.match(/\d+/gu) ?? []).map(Number);
     return String(left * right);
   });
-  await wait(300);
-  await clearParentAnswer(page);
   await typeDigits(page, answer);
   await tap(page, '.parent-ok');
   await wait(300);
@@ -152,6 +137,14 @@ const budgetUsed = async ({ page, url, check }: SessionRun): Promise<void> => {
   check('budget used: fade', (await shows(page, '.title-to-night')) && !(await page.$('.title-to-night-title')));
   check('budget used: night, no go', (await shows(page, '.night-title')) && (await page.$('.go-button')) === null);
   check('budget used: asleep', (await sessionOf(page)).kind === 'asleep');
+  if (await openParentArea(page, check)) {
+    await done(page);
+    await wait(500);
+    check(
+      'budget used: parent area and Done keep the night title with no new fade',
+      (await page.$('.night-title')) !== null && (await page.$('.title-to-night-title')) === null
+    );
+  }
   await seedSession({ page, url, seed: null, clearSave: true });
 };
 
