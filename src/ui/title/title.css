@@ -47,6 +47,10 @@
   pointer-events: none;
 }
 
+.goodbye-title .title-stage {
+  overflow: visible;
+}
+
 .title-sky {
   position: absolute;
   inset: 0;

@@ -90,7 +90,8 @@ type GoodbyeSetup = {
 const playGoodbye = ({ root, stage, geometry, reduce }: GoodbyeSetup): readonly (() => void)[] => {
   playLogoFaces(root, GOODBYE_FACES, reduce);
   playFaces(root, { selector: '.sun-face', sequence: GOODBYE_SUN_FACES, reduce });
-  const tiles = stage ? (reduce ? placeRound(stage) : placeAndExit(stage, EXIT_AT * 1000)) : undefined;
+  const bottom = stage ? root.getBoundingClientRect().bottom - stage.getBoundingClientRect().top : 0;
+  const tiles = stage ? (reduce ? placeRound(stage) : placeAndExit(stage, EXIT_AT * 1000, bottom)) : undefined;
   const curves = playTitleCurves(root, goodbyePlan(geometry, reduce));
   return tiles ? [tiles, curves] : [curves];
 };

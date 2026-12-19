@@ -44,14 +44,17 @@ export const placeRound = (stage: HTMLElement): (() => void) => {
 };
 
 /** Jumps a full round off the bottom edge after `startDelayMs`, top pals first. Gives the stop function. */
-export const placeAndExit = (stage: HTMLElement, startDelayMs: number): (() => void) => {
+export const placeAndExit = (stage: HTMLElement, startDelayMs: number, bottom: number): (() => void) => {
   const round = mountRound(stage);
   if (!round) {
     return () => undefined;
   }
-  const bottom = stage.clientHeight;
   const last = round.pals.length - 1;
-  const animations = round.pals.map((pal) => leave(pal, bottom, startDelayMs + (last - pal.order) * EXIT_STAGGER_MS));
+  const animations = round.pals.map((pal) => {
+    const animation = leave(pal, bottom, startDelayMs + (last - pal.order) * EXIT_STAGGER_MS);
+    animation.finished.then(() => pal.el.remove(), canceled);
+    return animation;
+  });
   return () => {
     for (const animation of animations) {
       animation.cancel();
