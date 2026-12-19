@@ -7,8 +7,6 @@
 import type { JSX } from '@solidjs/web';
 
 export type SessionScreenProps = {
-  /** The scene time in seconds where the screen freezes. */
-  readonly t: number;
   /** Reduced motion: the screen shows the reduced-motion version of its scene. */
   readonly reduce: boolean;
   /**

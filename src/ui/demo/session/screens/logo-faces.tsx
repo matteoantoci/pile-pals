@@ -5,7 +5,7 @@ import type { JSX } from '@solidjs/web';
 
 // The `logo-faces` screen of the session demo (play-sessions spec, "Mapping": the logo paragraph): the 4 faces of
 // the logo (open, half = heavy lids, yawn, zz = asleep) with the cheeks, drawn as in the sleepy pile prototype. The
-// screen has no animation, so `t` and `reduce` change nothing.
+// screen has no animation, so `reduce` changes nothing.
 
 const LogoFacesScreen = (props: SessionScreenProps): JSX.Element => {
   onSettled(() => {

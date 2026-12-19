@@ -47,7 +47,7 @@ export const SessionDemo = (props: { readonly search: string }): JSX.Element => 
       }}
     >
       <style>{demoCss}</style>
-      <Screen t={demo.t} reduce={demo.reduce} ready={ready} />
+      <Screen reduce={demo.reduce} ready={ready} />
       {demo.sim ? <Device /> : undefined}
     </div>
   );
