@@ -58,6 +58,8 @@ const FACES: Readonly<Record<SunFace, () => JSX.Element>> = {
 export const Sun = (props: {
   readonly faces: readonly SunFace[];
   readonly color: string;
+  /** The colour of the disc over `color` that a step fades out. */
+  readonly fromColor?: string | undefined;
   readonly rays: number;
   readonly class?: string;
   readonly style?: string;
@@ -75,6 +77,7 @@ export const Sun = (props: {
         <For each={RAY_ANGLES}>{(angle) => <Ray angle={angle} />}</For>
       </g>
       <circle class="sun-disc" r="36" fill={props.color} />
+      {props.fromColor ? <circle class="sun-disc sun-disc-from" r="36" fill={props.fromColor} /> : undefined}
       <ellipse class="sun-cheek" cx="-20" cy="9" rx="5" ry="3" />
       <ellipse class="sun-cheek" cx="20" cy="9" rx="5" ry="3" />
       <For each={props.faces}>

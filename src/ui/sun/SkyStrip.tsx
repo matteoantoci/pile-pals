@@ -41,13 +41,16 @@ const Hills = (): JSX.Element => (
 
 const StripSun = (props: {
   readonly stage: SunStage;
+  /** The stage the sun moves to in a step: the disc under the old colour. */
+  readonly toStage?: SunStage;
   readonly faces: readonly SunFace[];
   readonly class?: string;
 }): JSX.Element => (
   <Sun
     class={props.class ? `sky-sun ${props.class}` : 'sky-sun'}
     faces={props.faces}
-    color={SUN_COLORS[props.stage]}
+    color={SUN_COLORS[props.toStage ?? props.stage]}
+    fromColor={props.toStage ? SUN_COLORS[props.stage] : undefined}
     rays={RAYS[props.stage]}
     style={placeStyle(SUN_PLACES.portrait[props.stage], SUN_PLACES.landscape[props.stage])}
   />
@@ -100,7 +103,7 @@ export const SkyStrip = (props: SkyStripProps): JSX.Element => {
           <StripSun stage={step.to} faces={[SUN_STAGE_FACE[step.to]]} class="sky-sun-new" />
         </>
       ) : step ? (
-        <StripSun stage={step.from} faces={sunFaces(step).map(({ face }) => face)} />
+        <StripSun stage={step.from} toStage={step.to} faces={sunFaces(step).map(({ face }) => face)} />
       ) : (
         <StripSun stage={stage} faces={[SUN_STAGE_FACE[stage]]} />
       )}

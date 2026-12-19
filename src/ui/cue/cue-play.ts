@@ -9,7 +9,7 @@ import type { Key } from './cue-motion';
 /** Starts the motion of the cue, and gives the function that cancels it. */
 export const playCue = (root: HTMLElement, reduce: boolean): (() => void) => {
   const animations: Animation[] = [];
-  const add = (el: Element | null, prop: string, keys: readonly Key[]): void => {
+  const add = (el: Element | null, prop: 'opacity' | 'transform', keys: readonly Key[]): void => {
     const animation = playKeys(el, prop, keys);
     if (animation) {
       animations.push(animation);

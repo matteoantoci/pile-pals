@@ -3,9 +3,9 @@
 // grows a little, warms up, and changes its face. With reduced motion, the old sun fades out and the new sun fades
 // in, the logo faces cross-fade, and no part moves.
 
-import { playFaces } from '../motion/faces';
+import { playFaces } from '../motion';
 import { playKeys } from '../motion/keys';
-import { logoFaces, RAYS, STEP_AT, STEP_END, SUN_COLORS, SUN_PLACES, sunFaces } from './sun-step';
+import { logoFaces, RAYS, STEP_AT, STEP_END, SUN_PLACES, sunFaces } from './sun-step';
 import type { SunStep } from '../../model';
 
 const playSky = (strip: HTMLElement): void => {
@@ -31,9 +31,9 @@ const playSun = (strip: HTMLElement, sun: Element, step: SunStep): void => {
     [STEP_AT, String(RAYS[step.from])],
     [STEP_END, String(RAYS[step.to])],
   ]);
-  playKeys(sun.querySelector('.sun-disc'), 'fill', [
-    [STEP_AT, SUN_COLORS[step.from]],
-    [STEP_END, SUN_COLORS[step.to]],
+  playKeys(sun.querySelector('.sun-disc-from'), 'opacity', [
+    [STEP_AT, '1'],
+    [STEP_END, '0'],
   ]);
   playFaces(sun, { selector: '.sun-face', sequence: sunFaces(step) });
 };

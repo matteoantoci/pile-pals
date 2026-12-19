@@ -52,4 +52,10 @@ describe('the step of the sky strip', () => {
   it('only fades with reduced motion: no part moves', () => {
     expect(animatedParts(true).filter((part) => !part.endsWith(' opacity'))).toEqual([]);
   });
+
+  it('fades the old disc over the new one instead of animating its fill', () => {
+    const parts = animatedParts(false);
+    expect(parts).toContain('.sun-disc-from opacity');
+    expect(parts.some((part) => part.endsWith(' fill'))).toBe(false);
+  });
 });
