@@ -2,7 +2,7 @@ import { isFinished } from '../../model';
 import type { GameState, SessionState } from '../../model';
 
 /** The session events of an entry onto the board. The caller sends them in order. */
-export type EntryEvents = readonly ('list-open' | 'level-start')[];
+type EntryEvents = readonly ('list-open' | 'level-start')[];
 
 export type EnterableSession = Extract<SessionState, { kind: 'awake' | 'open' }>;
 

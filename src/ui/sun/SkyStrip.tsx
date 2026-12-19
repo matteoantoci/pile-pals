@@ -56,7 +56,7 @@ const StripSun = (props: {
   />
 );
 
-export type SkyStripProps = {
+type SkyStripProps = {
   /** The stage that the sticker page shows. */
   readonly stage: SunStage;
   /** The step that plays one time when the page opens, or null. */

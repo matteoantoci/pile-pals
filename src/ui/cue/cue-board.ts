@@ -6,11 +6,9 @@
 // at the tap, when the flag is already gone.
 
 import { createSignal, onCleanup } from 'solid-js';
-import { boardLifecycle } from '../board-lifecycle';
 import { cuePals } from './cue-pals';
 import type { GameState, PictureId } from '../../model';
 import type { Coach } from '../coach';
-import type { SoundGate } from '../sound-gate';
 import type { Accessor } from 'solid-js';
 
 type CueBoardOptions = {
@@ -21,7 +19,7 @@ type CueBoardOptions = {
   readonly coach: Coach;
 };
 
-export type CueBoard = {
+type CueBoard = {
   /** The cue shows over the board until `done`. */
   readonly visible: Accessor<boolean>;
   readonly pals: readonly PictureId[];
@@ -32,7 +30,7 @@ export type CueBoard = {
 };
 
 /** Runs `run` after the restoring frame, so the cue never moves on the first restored frame. Gives the cancel. */
-export const afterRestoringFrame = (run: () => void): (() => void) => {
+const afterRestoringFrame = (run: () => void): (() => void) => {
   let frame = 0;
   const tick = (): void => {
     if (document.documentElement.dataset['restoring'] !== undefined) {
@@ -85,27 +83,4 @@ export const createCueBoard = ({ lastLevel, restored, level, coach }: CueBoardOp
     coach: { rest, pause: coach.pause, stop: coach.stop },
     done,
   };
-};
-
-type BoardStartOptions = {
-  readonly lastLevel: boolean;
-  readonly restored: boolean;
-  readonly level: GameState;
-  readonly coach: Coach;
-  readonly current: () => GameState;
-};
-
-/** The cue wiring and the board lifecycle of one board, in the order of the board start. */
-export const startCueBoard = ({
-  lastLevel,
-  restored,
-  level,
-  coach,
-  current,
-}: BoardStartOptions): {
-  readonly cue: CueBoard;
-  readonly gate: SoundGate;
-} => {
-  const cue = createCueBoard({ lastLevel, restored, level, coach });
-  return { cue, gate: boardLifecycle(restored, cue.coach, current) };
 };

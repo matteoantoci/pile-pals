@@ -8,7 +8,7 @@ import type { JSX } from '@solidjs/web';
 // parent area. It shows the state of the session, the button "Open a new session now" while the pals sleep, the 4
 // settings, and the calculated line. A change of a setting applies from the next session.
 
-export type PlaySessionsProps = {
+type PlaySessionsProps = {
   /** The facts of the status line when the parent area opens. */
   readonly status: SessionStatus;
   readonly settings: SessionSettings;

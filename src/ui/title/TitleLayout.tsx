@@ -29,7 +29,7 @@ export const TitleStageContent = (): JSX.Element => (
   </>
 );
 
-export type TitleLayoutProps = {
+type TitleLayoutProps = {
   readonly logo: JSX.Element;
   readonly onOpenBook?: (() => void) | undefined;
   readonly onGo?: (() => void) | undefined;

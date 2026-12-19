@@ -4,7 +4,7 @@ import type { SessionState } from '../../model';
 export type AppScreen = 'title' | 'level' | 'parent';
 
 /** The screens where the time of the session counts. */
-export const COUNTED: Readonly<Record<AppScreen, boolean>> = {
+const COUNTED: Readonly<Record<AppScreen, boolean>> = {
   title: false,
   level: true,
   parent: false,

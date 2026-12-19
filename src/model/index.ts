@@ -9,14 +9,12 @@ export { lastStartMinutes } from './session/time';
 export {
   DAY_MINUTES,
   DAY_START_MINUTES,
-  DAY_MS,
   DEFAULT_SESSION_SETTINGS,
   LEVEL_ALLOWANCE_MS,
   MINUTE_MS,
   REST_MINUTES,
   SESSION_MINUTES,
   STOP_MINUTES,
-  SUN_STAGES,
 } from './session/types';
 export { restoreSession, restoreSessionSettings, storedSession, storedSessionSettings } from './session/stored';
 export { catalog, palSize, pictureOf } from './catalog';
@@ -35,7 +33,6 @@ export type { ParentProblem } from './parent';
 export { readSaveCode, saveCode } from './save-code';
 export type { TitlePile, TitleScene } from './title';
 export type {
-  Asleep,
   Open,
   PlayDay,
   SessionAnswer,
@@ -46,7 +43,6 @@ export type {
   SessionTime,
   SunStage,
   SunStep,
-  TimedChange,
   Today,
 } from './session/types';
 export type { RestoreFailure, RestoreResult, RestoredGame, SaveData } from './save';

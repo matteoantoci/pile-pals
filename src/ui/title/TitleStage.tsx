@@ -17,8 +17,8 @@ import type { JSX } from '@solidjs/web';
 // first light transition when `restTimeOver` changes while the night title shows. The parent check, the safe point,
 // the sounds, and the timers belong to ./GoodbyeScene.tsx, ./NightTitle.tsx, and ./WakeScene.tsx.
 
-export type TitleStageProps = {
-  readonly mode: 'goodbye' | 'night' | 'wake';
+type TitleStageProps = {
+  readonly mode: TitleStageMode;
   readonly reduce: boolean;
   readonly restTimeOver?: boolean | undefined;
   /** The start of the Z shapes on the night title, in seconds from the mount: negative after the goodbye. */
