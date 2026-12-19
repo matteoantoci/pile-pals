@@ -7,7 +7,7 @@ import type { PalSize } from '../model';
 import type { Clip } from './levels';
 
 export { audioNeedsTap, isSoundOn, setSoundOn } from './engine';
-export { playSessionSound, playSessionSounds } from './scene';
+export { playSessionSounds } from './scene';
 export type { SceneSound, StopSounds } from './scene';
 export type { SessionSound } from './session-sounds';
 

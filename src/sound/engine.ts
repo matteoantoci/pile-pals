@@ -87,13 +87,21 @@ const loadClip = (file: string): Promise<AudioBuffer> => {
   return next;
 };
 
-type Shot = { readonly buffer: AudioBuffer; readonly gainDb: number; readonly rate: number };
+/** The decoded buffer of a file, or undefined while it loads: it starts the load for a next call. */
+const readyClip = (file: string): AudioBuffer | undefined => {
+  const buffer = ready.get(file);
+  if (!buffer) {
+    loadClip(file).catch(ignore);
+  }
+  return buffer;
+};
 
 const start = (ctx: AudioContext, shot: Shot): void => {
   const source = new AudioBufferSourceNode(ctx, { buffer: shot.buffer, playbackRate: shot.rate });
   const gain = new GainNode(ctx, { gain: 10 ** (shot.gainDb / 20) });
   source.connect(gain).connect(ctx.destination);
-  source.start();
+  source.start(when);
+  return source;
 };
 
 /** Turns all sound effects on or off (the sound switch of the parent area, spec Module 11). */
@@ -110,15 +118,12 @@ export const playClip = (clip: Clip, rate = 1): void => {
   if (!soundOn) {
     return;
   }
-  const buffer = ready.get(clip.file);
-  if (!buffer) {
-    loadClip(clip.file).catch(ignore);
+  if (!readyClip(clip.file)) {
     return;
   }
   const ctx = audioContext();
-  const shot = { buffer, gainDb: clip.gainDb, rate };
   if (ctx.state === 'running') {
-    start(ctx, shot);
+    start(ctx, clip, { rate });
     return;
   }
   const asked = performance.now();
@@ -126,35 +131,10 @@ export const playClip = (clip: Clip, rate = 1): void => {
     .resume()
     .then(() => {
       if (performance.now() - asked < LATE_MS) {
-        start(ctx, shot);
+        start(ctx, clip, { rate });
       }
     })
     .catch(ignore);
-};
-
-/** The decoded buffer of a file, or undefined while it loads: it starts the load for a next call. */
-export const readyClip = (file: string): AudioBuffer | undefined => {
-  const buffer = ready.get(file);
-  if (!buffer) {
-    loadClip(file).catch(ignore);
-  }
-  return buffer;
-};
-
-/**
- * Starts a clip in `ctx` at the context time `when`, with its gain. Gives undefined when the file is not decoded
- * yet: a late sound is wrong. The caller checks the sound switch.
- */
-export const startScheduled = (ctx: AudioContext, clip: Clip, when: number): AudioBufferSourceNode | undefined => {
-  const buffer = readyClip(clip.file);
-  if (!buffer) {
-    return undefined;
-  }
-  const source = new AudioBufferSourceNode(ctx, { buffer });
-  const gain = new GainNode(ctx, { gain: 10 ** (clip.gainDb / 20) });
-  source.connect(gain).connect(ctx.destination);
-  source.start(when);
-  return source;
 };
 
 const markStale = (): void => {

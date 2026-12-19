@@ -1,9 +1,9 @@
 // The sounds of the session scenes on the audio clock, at the moments of the scene timeline: the last-level cue,
 // the sun step and yawn of the sticker page, the goodbye tune and yawn, and the wake-up celesta and yawn
-// (play-sessions spec, "Sound effects"). A scene calls `playSessionSounds` or `playSessionSound` with its times in
-// seconds from the start of the scene, and cancels the sounds that did not start yet when the scene ends early.
+// (play-sessions spec, "Sound effects"). A scene calls `playSessionSounds` with its times in seconds from the start
+// of the scene, and cancels the sounds that did not start yet when the scene ends early.
 
-import { audioContext, isSoundOn, startScheduled } from './engine';
+import { audioContext, isSoundOn, start } from './engine';
 import { SESSION_SOUNDS } from './session-sounds';
 import type { SessionSound } from './session-sounds';
 
@@ -25,7 +25,7 @@ const cueOf = (ctx: AudioContext, { effect, at }: SceneSound, late: number): rea
     return [];
   }
   const when = ctx.currentTime + at - late;
-  const source = startScheduled(ctx, SESSION_SOUNDS[effect], when);
+  const source = start(ctx, SESSION_SOUNDS[effect], { when });
   return source ? [{ source, when }] : [];
 };
 
@@ -75,6 +75,3 @@ export const playSessionSounds = (sounds: readonly SceneSound[]): StopSounds => 
   const ctx = audioContext();
   return ctx.state === 'running' ? queue(ctx, sounds, 0) : queueWhenRunning(ctx, sounds);
 };
-
-/** Plays one session sound at `at` seconds from now, and gives the stop function. */
-export const playSessionSound = (effect: SessionSound, at = 0): StopSounds => playSessionSounds([{ effect, at }]);
