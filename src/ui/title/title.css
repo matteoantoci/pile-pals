@@ -32,6 +32,19 @@
   fill: #f4e9d2;
 }
 
+/* The plain night title (src/ui/title/NightTitle.tsx): a dark screen with the logo. First light is a lighter sky. */
+.night-title {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #101a2c;
+}
+
+.night-title.night-rest-time-over {
+  background: #243a5e;
+}
+
 .logo-card-middle {
   fill: #ffd36e;
 }

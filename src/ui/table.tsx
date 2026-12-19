@@ -1,4 +1,4 @@
-import { For, Show } from 'solid-js';
+import { For, Show, untrack } from 'solid-js';
 import { playSound } from '../sound';
 import { Crown } from './crown';
 import { draggable } from './drag';
@@ -31,30 +31,36 @@ const CardView = (props: {
   readonly gone: boolean;
   readonly hooks: Hooks;
   readonly live: boolean;
-}): JSX.Element => (
-  <div class="card-place">
-    <div
-      class={['card', { gone: props.gone, anchor: props.card.anchor }]}
-      data-card={props.card.id}
-      ref={(el) => {
-        el.setAttribute('data-face', props.faceDown ? 'down' : 'up');
-        if (props.live) {
-          makeLive(el, props.hooks);
-        }
-      }}
-    >
-      <div class="card-shadow" />
-      <div class="card-face">
-        <img class="card-front" src={stillUrl(props.card.picture)} alt="" />
-        {/* The crown of a category card is on the top edge, half outside the card. A face-down card hides it. */}
-        <Show when={props.card.anchor}>
-          <Crown />
-        </Show>
-        <div class="card-back" />
+}): JSX.Element => {
+  // The ref callback runs like a render effect callback: read the props here, not inside it.
+  const faceDown = untrack(() => props.faceDown);
+  const live = untrack(() => props.live);
+  const hooks = untrack(() => props.hooks);
+  return (
+    <div class="card-place">
+      <div
+        class={['card', { gone: props.gone, anchor: props.card.anchor }]}
+        data-card={props.card.id}
+        ref={(el) => {
+          el.setAttribute('data-face', faceDown ? 'down' : 'up');
+          if (live) {
+            makeLive(el, hooks);
+          }
+        }}
+      >
+        <div class="card-shadow" />
+        <div class="card-face">
+          <img class="card-front" src={stillUrl(props.card.picture)} alt="" />
+          {/* The crown of a category card is on the top edge, half outside the card. A face-down card hides it. */}
+          <Show when={props.card.anchor}>
+            <Crown />
+          </Show>
+          <div class="card-back" />
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 /** One stack of the table. The last card is on top: only it moves. */
 const StackView = (props: {

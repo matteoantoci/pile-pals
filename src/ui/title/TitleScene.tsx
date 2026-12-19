@@ -1,9 +1,9 @@
 import { createSignal, onSettled, Show } from 'solid-js';
-import { checkForUpdate, openSafeWindow } from '../../shell/update';
 import { GoButton } from '../go-button';
 import { ParentCheck } from '../parent/ParentCheck';
 import { Logo } from './logo';
 import { runTitleLoop } from './loop';
+import { watchSafePoint } from './safe-point';
 import type { JSX } from '@solidjs/web';
 
 // The title scene (spec Module 10): the logo, the pals that hop and fall into 3 small piles, and the green
@@ -31,25 +31,6 @@ const BookButton = (props: { readonly onOpen: () => void }): JSX.Element => (
     </svg>
   </button>
 );
-
-/** A return of the page to the front: look for a new version. In the safe window, it then applies. */
-const onVisible = (): void => {
-  if (document.visibilityState === 'visible') {
-    checkForUpdate();
-  }
-};
-
-/** Keeps the safe window open until the first touch, and looks for a new version when the page shows again. */
-const watchSafePoint = (): (() => void) => {
-  const closeSafeWindow = openSafeWindow();
-  document.addEventListener('pointerdown', closeSafeWindow, { capture: true, once: true, passive: true });
-  document.addEventListener('visibilitychange', onVisible);
-  return () => {
-    closeSafeWindow();
-    document.removeEventListener('pointerdown', closeSafeWindow, { capture: true });
-    document.removeEventListener('visibilitychange', onVisible);
-  };
-};
 
 export const TitleScene = (props: TitleProps): JSX.Element => {
   let stage: HTMLElement | undefined;

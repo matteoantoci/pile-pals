@@ -2,6 +2,7 @@
 // screen. The screen checks (scripts/smoke-screen.ts) and the drop magnet check (scripts/smoke-nudge.ts) use them.
 
 import { runnerImport } from 'vite';
+import { daytimeClock } from './smoke-session-store.ts';
 import type { apply, dropCard, GameState, hintFor, snapshot, start } from '../src/model/index.ts';
 import type { Browser, BrowserContext, Page } from 'puppeteer-core';
 
@@ -38,6 +39,7 @@ export const openLevel = async (
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   await page.setViewport({ width, height: PHONE.height, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await page.evaluateOnNewDocument(daytimeClock);
   // The save goes in before the app starts. A reload after it would save the old level over it.
   await page.evaluateOnNewDocument(
     (save) => {

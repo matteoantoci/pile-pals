@@ -6,6 +6,7 @@ import { playable } from './sticker';
 import { flyTo, freeDraggable, putAt } from './sticker-drag';
 import type { Action, Book, Outcome, Position } from '../../model';
 import type { Vec } from '../motion';
+import type { SunView } from '../session/sun-view';
 import type { JSX } from '@solidjs/web';
 
 /** What the reward page needs from the board. */
@@ -16,6 +17,8 @@ export type RewardProps = {
   readonly act: (action: Action) => Outcome;
   /** Runs when the sticker is on the page after `go`: the board then shows the next level. */
   readonly done: () => void;
+  /** The stage and the step of the sun when the sticker page shows. Ticket 03 draws the sun and plays the step. */
+  readonly sun: SunView;
 };
 
 /** The elements that the page reads on the screen. */
@@ -105,7 +108,7 @@ export const RewardPage = (props: RewardProps): JSX.Element => {
   };
 
   return (
-    <div class="book reward">
+    <div class="book reward" data-sun-stage={props.sun.stage}>
       <PageView
         stickers={pages.at(-1) ?? []}
         dance={award === null}

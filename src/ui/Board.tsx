@@ -1,20 +1,18 @@
-import { createSignal, flush, For, onSettled, Show, untrack } from 'solid-js';
+import { createSignal, flush, For, Show, untrack } from 'solid-js';
 import { apply, dropCard, isFinished, MAX_COLUMNS, openCards, pileProgress, placeAnchor, tapDeck } from '../model';
-import { watchLifecycle } from '../shell/lifecycle';
 import { saveGame } from '../shell/save';
-import { checkForUpdate } from '../shell/update';
+import { boardLifecycle } from './board-lifecycle';
 import { RewardPage } from './book';
 import { celebrateLevel, parade } from './celebration';
 import { startCoach } from './coach';
-import { cancelDrag } from './drag';
 import { PileView } from './pile';
-import { createSoundGate } from './sound-gate';
 import { playEventSounds } from './sounds';
 import { DeckView, raiseCard, TableView } from './table';
 import { TopBar } from './top-bar';
 import type { Action, CardId, GameState, Outcome, PileId } from '../model';
 import type { Coach } from './coach';
 import type { Hooks, Target } from './drag';
+import type { SunView } from './session/sun-view';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 
@@ -98,12 +96,9 @@ type Levels = {
 };
 
 /** The level that the board shows. `first` is the saved level, or a new game (App.tsx reads the save). */
-const playLevels = (first: GameState): Levels => {
+const playLevels = (first: GameState, onRewardShown: () => void): Levels => {
   const [state, setState] = createSignal(first);
-  // A saved level that is finished comes back on its sticker book page.
   const [reward, setReward] = createSignal(isFinished(first));
-  // `model` is the state after the last move. The signal gets it when a card lands,
-  // so the pile shows the card only at the end of its spring.
   let model = first;
 
   // The sticker actions of the book page. After `go`, the model and the save hold the next level.
@@ -133,7 +128,10 @@ const playLevels = (first: GameState): Levels => {
       flush();
     },
     rest: coach.rest,
-    showReward: () => setReward(true),
+    showReward: () => {
+      onRewardShown();
+      setReward(true);
+    },
   };
 
   return {
@@ -153,35 +151,29 @@ const playLevels = (first: GameState): Levels => {
 };
 
 /**
- * One level, then its sticker book page. `onTitle` runs after the green arrow of the book page: the save then
- * holds the next level, and the app shows the title scene (spec: level -> reward -> title scene).
+ * One level, then its sticker book page. `onLeave` runs from the home button or the green arrow of the book page:
+ * the save then holds the next level, and the app decides the next screen (play-sessions spec: the title, or the
+ * goodbye after the last level). `onStickerShow` runs when the sticker page opens after a level, for the session's
+ * list-open. `lastLevel` marks the board root with `data-last-level` for the whole last level (ticket 04 draws the
+ * cue there). `sun` keeps the stage and the step of the sun for the sticker page (ticket 03).
  */
 export const Board = (props: {
   readonly initial: GameState;
   readonly askTap: boolean;
-  readonly onTitle: () => void;
+  readonly lastLevel: boolean;
+  readonly sun: SunView;
+  readonly onStickerShow: () => void;
+  readonly onLeave: () => void;
 }): JSX.Element => {
-  const { initial, state, reward, hooksFor, onTapDeck, act, current, coach } = playLevels(untrack(() => props.initial));
-  const askTap = untrack(() => props.askTap);
-  const soundGate = createSoundGate(askTap, coach.rest);
-  onSettled(() => {
-    const stop = watchLifecycle({
-      hidden: () => {
-        coach.pause();
-        cancelDrag();
-        saveGame(current());
-      },
-      visible: () => {
-        checkForUpdate();
-        soundGate.check();
-      },
-    });
-    soundGate.start();
-    return () => {
-      stop();
-      coach.stop();
-    };
-  });
+  const { initial, state, reward, hooksFor, onTapDeck, act, current, coach } = playLevels(
+    untrack(() => props.initial),
+    () => props.onStickerShow()
+  );
+  const soundGate = boardLifecycle(
+    untrack(() => props.askTap),
+    coach,
+    current
+  );
 
   // One grid for the whole board (styles.css): from top to bottom, the deck row, the slot row, and the columns.
   // Slot i is above column i for the grid only. The table draws each dealt card in a fixed place. A card that left
@@ -189,9 +181,10 @@ export const Board = (props: {
   return (
     <main
       class="board"
+      data-last-level={props.lastLevel ? '' : undefined}
       style={{ '--cols': String(Math.min(MAX_COLUMNS, Math.max(initial().piles.length, initial().table.length))) }}
     >
-      <TopBar level={state().level} current={current} onHome={props.onTitle} />
+      <TopBar level={state().level} current={current} onHome={props.onLeave} />
       <DeckView initial={initial} state={state} hooksFor={hooksFor} onTap={onTapDeck} />
       <section class="piles">
         {/* For keyed={false} keeps the element of each pile, so a pile can animate the card that lands on it. */}
@@ -201,7 +194,7 @@ export const Board = (props: {
       </section>
       <TableView initial={initial} state={state} hooksFor={hooksFor} />
       <Show when={reward()}>
-        <RewardPage book={state().book} act={act} done={props.onTitle} />
+        <RewardPage book={state().book} act={act} done={props.onLeave} sun={props.sun} />
       </Show>
       <soundGate.View />
     </main>
