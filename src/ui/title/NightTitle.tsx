@@ -1,4 +1,4 @@
-import { createSignal, onSettled, Show, untrack } from 'solid-js';
+import { createSignal, onSettled, Show } from 'solid-js';
 import { isReducedMotion } from '../motion';
 import { ParentCheck } from '../parent/ParentCheck';
 import { watchSafePoint } from './safe-point';
@@ -23,7 +23,7 @@ type NightTitleProps = {
 };
 
 export const NightTitle = (props: NightTitleProps): JSX.Element => {
-  const reduce = untrack(() => isReducedMotion());
+  const reduce = isReducedMotion();
   onSettled(watchSafePoint);
   const [checking, setChecking] = createSignal(false);
   // While the parent check shows (also at the release of the logo hold), a tap belongs to the check.

@@ -1,10 +1,10 @@
 import { For, onSettled, untrack } from 'solid-js';
-import { playSessionSounds } from '../../sound';
 import { isReducedMotion } from '../motion';
 import { stillUrl } from '../pictures';
 import { Sun } from '../sun/Sun';
 import { SUN_COLORS } from '../sun/sun-step';
 import { Logo } from '../title/logo';
+import { playTimedScene } from '../title/timed-scene';
 import { CUE_SOUNDS, CUE_TOTAL_SEC } from './cue-motion';
 import { playCue } from './cue-play';
 import type { PictureId } from '../../model';
@@ -27,19 +27,13 @@ export const LastLevelCue = (props: {
   const pals = untrack(() => props.pals);
   const reduce = untrack(() => props.reduce ?? isReducedMotion());
   const onDone = untrack(() => props.onDone);
+  playTimedScene(CUE_SOUNDS, CUE_TOTAL_SEC, onDone ?? (() => undefined));
   let root: HTMLDivElement | undefined;
   onSettled(() => {
     if (!root) {
       return undefined;
     }
-    const stopMotion = playCue(root, reduce);
-    const stopSound = playSessionSounds(CUE_SOUNDS);
-    const timer = onDone === undefined ? undefined : window.setTimeout(onDone, CUE_TOTAL_SEC * 1000);
-    return () => {
-      window.clearTimeout(timer);
-      stopSound('cut');
-      stopMotion();
-    };
+    return playCue(root, reduce);
   });
   return (
     <div

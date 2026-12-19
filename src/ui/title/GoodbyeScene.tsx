@@ -1,7 +1,6 @@
-import { onSettled, untrack } from 'solid-js';
-import { playSessionSounds } from '../../sound';
 import { isReducedMotion } from '../motion';
 import { GOODBYE_SEC, GOODBYE_SOUNDS } from './goodbye-motion';
+import { playTimedScene } from './timed-scene';
 import { TitleStage } from './TitleStage';
 import type { JSX } from '@solidjs/web';
 
@@ -11,14 +10,6 @@ import type { JSX } from '@solidjs/web';
 // in it gives the night title. The scene never opens the safe window of an app update.
 
 export const GoodbyeScene = (props: { readonly onDone: () => void }): JSX.Element => {
-  const reduce = untrack(() => isReducedMotion());
-  onSettled(() => {
-    const stopSounds = playSessionSounds(GOODBYE_SOUNDS);
-    const timer = window.setTimeout(() => props.onDone(), GOODBYE_SEC * 1000);
-    return () => {
-      window.clearTimeout(timer);
-      stopSounds();
-    };
-  });
-  return <TitleStage mode="goodbye" reduce={reduce} />;
+  playTimedScene(GOODBYE_SOUNDS, GOODBYE_SEC, () => props.onDone());
+  return <TitleStage mode="goodbye" reduce={isReducedMotion()} />;
 };

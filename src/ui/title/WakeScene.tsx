@@ -1,6 +1,5 @@
-import { onSettled, untrack } from 'solid-js';
-import { playSessionSounds } from '../../sound';
 import { isReducedMotion } from '../motion';
+import { playTimedScene } from './timed-scene';
 import { TitleStage } from './TitleStage';
 import { WAKE_SEC, WAKE_SOUNDS } from './wake-motion';
 import type { JSX } from '@solidjs/web';
@@ -11,14 +10,6 @@ import type { JSX } from '@solidjs/web';
 // of an app update.
 
 export const WakeScene = (props: { readonly onDone: () => void }): JSX.Element => {
-  const reduce = untrack(() => isReducedMotion());
-  onSettled(() => {
-    const stopSounds = playSessionSounds(WAKE_SOUNDS);
-    const timer = window.setTimeout(() => props.onDone(), WAKE_SEC * 1000);
-    return () => {
-      window.clearTimeout(timer);
-      stopSounds();
-    };
-  });
-  return <TitleStage mode="wake" reduce={reduce} />;
+  playTimedScene(WAKE_SOUNDS, WAKE_SEC, () => props.onDone());
+  return <TitleStage mode="wake" reduce={isReducedMotion()} />;
 };
