@@ -92,11 +92,17 @@ const lastLevel = async ({ page, url, check }: SessionRun): Promise<void> => {
   );
   await playLevel(page, 0);
   const sticker = await shows(page, '.book.reward', 5000);
-  check('last level: the sticker page shows', sticker);
-  if (sticker) {
-    await tap(page, '.book.reward .go-button');
-  }
-  check('last level: the green arrow shows the goodbye scene', await shows(page, '.goodbye-title', 2000));
+  check(
+    'last level: the sticker page shows with data-last-level on the board root',
+    sticker && (await page.$('.board[data-last-level]')) !== null
+  );
+  await tap(page, '.book.reward .go-button');
+  const goodbye = await shows(page, '.goodbye-title', 2000);
+  await wait(goodbye ? 2000 : 0);
+  check(
+    'last level: the green arrow shows the goodbye scene and its tiles leave',
+    goodbye && (await page.$$('.goodbye-title .title-pal')).length === 0
+  );
   check('last level: night, no go', (await shows(page, '.night-title', 9000)) && (await page.$('.go-button')) === null);
   check('last level: the state is asleep', (await sessionOf(page)).kind === 'asleep');
   await seedSession({ page, url, seed: null, clearSave: true });
