@@ -15,7 +15,13 @@
   position: absolute;
   inset: -70%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 236 150 / 0.55), rgb(255 236 150 / 0) 65%);
+  background: radial-gradient(
+    circle,
+    rgb(255 236 150 / 0.55),
+    rgb(255 236 150 / 0.4) 16%,
+    rgb(255 236 150 / 0.14) 46%,
+    rgb(255 236 150 / 0) 65%
+  );
 }
 
 .sun-svg {
