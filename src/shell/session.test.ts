@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SESSION_SETTINGS } from '../model';
 import { createSessionStore } from './session';
 import type { PlayDay, SessionSettings, SessionState } from '../model';
-import type { SessionStorage } from './session';
+import type { SessionTexts } from './session';
 
 const H = 3_600_000;
 const NOW = 100 * 24 * H + 12 * H;
@@ -10,21 +10,21 @@ const DAY: PlayDay = { start: NOW - 7 * H, stop: NOW + 8 * H, next: NOW + 17 * H
 const SETTINGS: SessionSettings = { minutes: 10, dayMinutes: 30, restMinutes: 90, stopMinutes: 1140 };
 const ASLEEP: SessionState = { kind: 'asleep', until: NOW + H, today: { start: DAY.start, usedMs: H / 4 } };
 
-const memory = (texts: Map<string, string>): SessionStorage => ({
+const memory = (texts: Map<string, string>): SessionTexts => ({
   get: (key) => texts.get(key) ?? null,
   set: (key, text) => {
     texts.set(key, text);
   },
 });
 
-const refusing = (texts: Map<string, string>): SessionStorage => ({
+const refusing = (texts: Map<string, string>): SessionTexts => ({
   get: (key) => texts.get(key) ?? null,
   set: () => {
     throw new DOMException('The quota is full.', 'QuotaExceededError');
   },
 });
 
-const blocked: SessionStorage = {
+const blocked: SessionTexts = {
   get: () => {
     throw new DOMException('The origin is blocked.', 'SecurityError');
   },

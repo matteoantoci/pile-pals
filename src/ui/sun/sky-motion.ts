@@ -4,7 +4,7 @@
 // faces cross-fade, and no part moves.
 
 import { playCurves, playFaces, stopAnimations } from '../motion';
-import { logoFaces, RAYS, STEP_AT, STEP_END, SUN_PLACES, sunFaces } from './sun-step';
+import { logoFaces, RAY_OPACITY, STEP_AT, STEP_END, SUN_PLACES, sunFaces } from './sun-step';
 import type { SunStep } from '../../model';
 import type { Curve } from '../motion';
 
@@ -25,7 +25,7 @@ const sunCurves = (strip: HTMLElement, step: SunStep): readonly Curve[] => {
   const to = places[step.to];
   const dx = (to.x - from.x) * strip.offsetWidth;
   const dy = to.y - from.y;
-  const scale = to.d / from.d;
+  const scale = to.diameter / from.diameter;
   return [
     {
       selector: '.sky-sun',
@@ -39,8 +39,8 @@ const sunCurves = (strip: HTMLElement, step: SunStep): readonly Curve[] => {
       selector: '.sky-sun .sun-rays',
       prop: 'opacity',
       keys: [
-        [STEP_AT, String(RAYS[step.from])],
-        [STEP_END, String(RAYS[step.to])],
+        [STEP_AT, String(RAY_OPACITY[step.from])],
+        [STEP_END, String(RAY_OPACITY[step.to])],
       ],
     },
     {

@@ -4,14 +4,13 @@ import type { FaceCue } from '../motion';
 import type { JSX } from '@solidjs/web';
 
 // The logo of the game (spec Module 10): a pile of cards with eyes, and no text. It has the 4 faces of the sleepy
-// pile prototype (open, half = heavy lids, yawn, zz = asleep) plus cheeks. `face` picks the shown face (open by
-// default). The faces are a stack of `.logo-face` groups with `data-face`, so a scene animates a face sequence with
-// `playLogoFaces`. The title keeps its blink on the open face. A 3-second hold on the logo opens the parent check
-// (spec Module 11).
+// pile prototype (open, heavy, yawn, asleep) plus cheeks. `face` picks the shown face (open by default). The faces
+// are a stack of `.logo-face` groups with `data-face`, so a scene animates a face sequence with `playLogoFaces`.
+// The title keeps its blink on the open face. A 3-second hold on the logo opens the parent check (spec Module 11).
 
-export type LogoFace = 'open' | 'half' | 'yawn' | 'zz';
+export type LogoFace = 'open' | 'heavy' | 'yawn' | 'asleep';
 
-export const LOGO_FACES: readonly LogoFace[] = ['open', 'half', 'yawn', 'zz'];
+export const LOGO_FACES: readonly LogoFace[] = ['open', 'heavy', 'yawn', 'asleep'];
 
 /** One face of a logo sequence, and the time in seconds after the scene start when it shows. */
 export type LogoFaceCue = FaceCue<LogoFace>;
@@ -76,7 +75,7 @@ const LogoFaces = (props: { readonly face: () => LogoFace; readonly eyes: (el: S
         <circle class="logo-pupil" cx="80" cy="50" r="5.5" />
       </g>
     </g>
-    <g class="logo-face" data-face="half" style={{ opacity: props.face() === 'half' ? 1 : 0 }}>
+    <g class="logo-face" data-face="heavy" style={{ opacity: props.face() === 'heavy' ? 1 : 0 }}>
       <circle class="logo-eye" cx="54" cy="48" r="11" />
       <circle class="logo-eye" cx="78" cy="48" r="11" />
       <circle class="logo-pupil" cx="55" cy="52" r="5" />
@@ -89,7 +88,7 @@ const LogoFaces = (props: { readonly face: () => LogoFace; readonly eyes: (el: S
       <ellipse class="logo-mouth" cx="66" cy="66" rx="6" ry="8" />
       <ellipse class="logo-tongue" cx="66" cy="70" rx="3.5" ry="2" />
     </g>
-    <g class="logo-face" data-face="zz" style={{ opacity: props.face() === 'zz' ? 1 : 0 }}>
+    <g class="logo-face" data-face="asleep" style={{ opacity: props.face() === 'asleep' ? 1 : 0 }}>
       <path d="M45 47 q9 7 18 0 M69 47 q9 7 18 0" />
       <path d="M61 64 Q66 68 71 64" />
     </g>

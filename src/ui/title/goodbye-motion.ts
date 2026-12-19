@@ -29,7 +29,7 @@ export const GOODBYE_SOUNDS: readonly SceneSound[] = [
 export const GOODBYE_FACES: readonly LogoFaceCue[] = [
   { face: 'open', at: 0 },
   { face: 'yawn', at: 4.6 },
-  { face: 'zz', at: 5.45 },
+  { face: 'asleep', at: 5.45 },
 ];
 
 export const GOODBYE_SUN_FACES: readonly FaceCue<SunFace>[] = [

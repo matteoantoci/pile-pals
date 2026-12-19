@@ -32,7 +32,7 @@ describe('the wake-up scene', () => {
 
   it('keeps the eyes closed at first, yawns at 2.55 s, and opens them at 3.4 s', () => {
     expect(WAKE_FACES).toEqual([
-      { face: 'zz', at: 0 },
+      { face: 'asleep', at: 0 },
       { face: 'yawn', at: 2.55 },
       { face: 'open', at: 3.4 },
     ]);

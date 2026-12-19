@@ -24,8 +24,8 @@ export const SUN_STAGE_FACE: Readonly<Record<SunStage, SunFace>> = {
 /** The face of the small logo at each stage. */
 export const LOGO_STAGE_FACE: Readonly<Record<SunStage, LogoFace>> = {
   day: 'open',
-  afternoon: 'half',
-  sunset: 'zz',
+  afternoon: 'heavy',
+  sunset: 'asleep',
 };
 
 /** The colour of the sun disc at each stage. */
@@ -36,26 +36,26 @@ export const SUN_COLORS: Readonly<Record<SunStage, string>> = {
 };
 
 /** The opacity of the ray group at each stage. */
-export const RAYS: Readonly<Record<SunStage, number>> = {
+export const RAY_OPACITY: Readonly<Record<SunStage, number>> = {
   day: 1,
   afternoon: 0.7,
   sunset: 0,
 };
 
 /** The place of the sun in the sky strip: x as a share of the width, y in px below the top, disc box diameter in px. */
-export type SunPlace = { readonly x: number; readonly y: number; readonly d: number };
+export type SunPlace = { readonly x: number; readonly y: number; readonly diameter: number };
 
 /** The place of the sun at each stage, in portrait and in landscape, from the prototype (STRIP). */
 export const SUN_PLACES: Readonly<Record<'portrait' | 'landscape', Readonly<Record<SunStage, SunPlace>>>> = {
   portrait: {
-    day: { x: 0.78, y: 52, d: 60 },
-    afternoon: { x: 0.82, y: 70, d: 64 },
-    sunset: { x: 0.86, y: 108, d: 72 },
+    day: { x: 0.78, y: 52, diameter: 60 },
+    afternoon: { x: 0.82, y: 70, diameter: 64 },
+    sunset: { x: 0.86, y: 108, diameter: 72 },
   },
   landscape: {
-    day: { x: 0.8, y: 40, d: 46 },
-    afternoon: { x: 0.84, y: 58, d: 50 },
-    sunset: { x: 0.88, y: 84, d: 54 },
+    day: { x: 0.8, y: 40, diameter: 46 },
+    afternoon: { x: 0.84, y: 58, diameter: 50 },
+    sunset: { x: 0.88, y: 84, diameter: 54 },
   },
 };
 
@@ -84,18 +84,18 @@ const SUN_FACE_PLANS: Readonly<Record<StepKey, readonly FaceCue<SunFace>[]>> = {
 const LOGO_FACE_PLANS: Readonly<Record<StepKey, readonly FaceCue<LogoFace>[]>> = {
   'day-afternoon': [
     { face: 'open', at: 0 },
-    { face: 'half', at: 1.6 },
+    { face: 'heavy', at: 1.6 },
   ],
   'afternoon-sunset': [
-    { face: 'half', at: 0 },
+    { face: 'heavy', at: 0 },
     { face: 'yawn', at: 1.3 },
-    { face: 'zz', at: 2.6 },
+    { face: 'asleep', at: 2.6 },
   ],
   'day-sunset': [
     { face: 'open', at: 0 },
-    { face: 'half', at: 1.2 },
+    { face: 'heavy', at: 1.2 },
     { face: 'yawn', at: 1.9 },
-    { face: 'zz', at: 2.7 },
+    { face: 'asleep', at: 2.7 },
   ],
 };
 

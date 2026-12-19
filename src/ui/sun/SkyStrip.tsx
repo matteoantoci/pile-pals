@@ -6,7 +6,7 @@ import { Sun } from './Sun';
 import {
   LOGO_STAGE_FACE,
   logoFaces,
-  RAYS,
+  RAY_OPACITY,
   stepSounds,
   SUN_COLORS,
   SUN_PLACES,
@@ -25,8 +25,8 @@ import type { JSX } from '@solidjs/web';
 // frame. The strip takes no taps, so the sticker stays draggable and the green arrow stays tappable during the step.
 
 const placeStyle = (portrait: SunPlace, landscape: SunPlace): string =>
-  `--px:${String(portrait.x)};--py:${String(portrait.y)}px;--pd:${String(portrait.d)}px;` +
-  `--lx:${String(landscape.x)};--ly:${String(landscape.y)}px;--ld:${String(landscape.d)}px;`;
+  `--px:${String(portrait.x)};--py:${String(portrait.y)}px;--pd:${String(portrait.diameter)}px;` +
+  `--lx:${String(landscape.x)};--ly:${String(landscape.y)}px;--ld:${String(landscape.diameter)}px;`;
 
 const Sky = (props: { readonly stage: SunStage; readonly from?: boolean }): JSX.Element => (
   <div class={`sky sky-${props.stage}${props.from === true ? ' sky-from' : ''}`} />
@@ -51,7 +51,7 @@ const StripSun = (props: {
     faces={props.faces}
     color={SUN_COLORS[props.toStage ?? props.stage]}
     fromColor={props.toStage ? SUN_COLORS[props.stage] : undefined}
-    rays={RAYS[props.stage]}
+    rays={RAY_OPACITY[props.stage]}
     style={placeStyle(SUN_PLACES.portrait[props.stage], SUN_PLACES.landscape[props.stage])}
   />
 );

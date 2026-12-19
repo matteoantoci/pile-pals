@@ -25,7 +25,7 @@ const files = import.meta.glob<SessionScreens>('./screens/*.tsx', { eager: true,
 const entries = Object.entries(files).flatMap(([file, screens]) =>
   Object.entries(screens).map(([name, screen]) => ({ file, name, screen }))
 );
-const twice = entries.filter((entry, at) => entries.findIndex(({ name }) => name === entry.name) !== at);
+const twice = entries.filter((entry, index) => entries.findIndex(({ name }) => name === entry.name) !== index);
 if (twice.length > 0) {
   throw new Error(
     `2 files give the session demo screens ${twice.map(({ name, file }) => `${name} (${file})`).join(', ')}.`

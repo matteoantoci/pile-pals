@@ -47,8 +47,10 @@ export const LastLevelCue = (props: {
       <svg class="cue-hills" viewBox="0 0 390 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 100 V40 C90 20 300 20 390 40 V100Z" fill="var(--hill)" />
       </svg>
-      <Logo class="cue-logo" face="half" blink={false} />
-      <For each={pals}>{(pal, at) => <img class={`cue-pal cue-pal-${String(at())}`} src={stillUrl(pal)} alt="" />}</For>
+      <Logo class="cue-logo" face="heavy" blink={false} />
+      <For each={pals}>
+        {(pal, index) => <img class={`cue-pal cue-pal-${String(index())}`} src={stillUrl(pal)} alt="" />}
+      </For>
     </div>
   );
 };

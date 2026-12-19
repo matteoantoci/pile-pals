@@ -4,7 +4,7 @@ import { SESSION_KEYS } from '../../shell/session-keys';
 import { createSession } from './controller';
 import { TICK_MS } from './counter';
 import type { PlayDay, SessionState } from '../../model';
-import type { SessionStorage, SessionStore } from '../../shell/session';
+import type { SessionTexts, SessionStore } from '../../shell/session';
 import type { SessionController } from './controller';
 import type { Clock, Timers } from './ports';
 
@@ -81,7 +81,7 @@ const fakePage = (start: number): FakePage => {
   };
 };
 
-const memoryStorage = (texts: Map<string, string>): SessionStorage => ({
+const memoryStorage = (texts: Map<string, string>): SessionTexts => ({
   get: (key) => texts.get(key) ?? null,
   set: (key, text) => {
     texts.set(key, text);

@@ -18,7 +18,7 @@ export type StopSounds = (playing?: 'ring-out' | 'cut') => void;
 
 type Queued = { readonly source: AudioBufferSourceNode; readonly when: number };
 
-const nothing: StopSounds = () => undefined;
+const noSounds: StopSounds = () => undefined;
 
 const cueOf = (ctx: AudioContext, { effect, at }: SceneSound, late: number): readonly Queued[] => {
   if (at < late) {
@@ -70,7 +70,7 @@ const queueWhenRunning = (ctx: AudioContext, sounds: readonly SceneSound[]): Sto
  */
 export const playSessionSounds = (sounds: readonly SceneSound[]): StopSounds => {
   if (!isSoundOn()) {
-    return nothing;
+    return noSounds;
   }
   const ctx = audioContext();
   return ctx.state === 'running' ? queue(ctx, sounds, 0) : queueWhenRunning(ctx, sounds);

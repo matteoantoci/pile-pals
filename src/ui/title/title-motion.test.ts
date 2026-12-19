@@ -61,7 +61,7 @@ describe('the goodbye scene', () => {
     expect(GOODBYE_FACES).toEqual([
       { face: 'open', at: 0 },
       { face: 'yawn', at: 4.6 },
-      { face: 'zz', at: 5.45 },
+      { face: 'asleep', at: 5.45 },
     ]);
     expect(GOODBYE_SUN_FACES).toEqual([
       { face: 'happy', at: 0 },

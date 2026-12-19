@@ -8,7 +8,7 @@ import { SESSION_KEYS } from './session-keys';
 import type { PlayDay, SessionSettings, SessionState } from '../model';
 
 /** The place of the stored session texts. Each call can throw, for example when the origin blocks localStorage. */
-export type SessionStorage = {
+export type SessionTexts = {
   readonly get: (key: string) => string | null;
   readonly set: (key: string, text: string) => void;
 };
@@ -25,13 +25,13 @@ export type SessionStore = {
 };
 
 /** The localStorage of the browser. */
-export const browserSessionStorage = (): SessionStorage => ({
+export const browserSessionStorage = (): SessionTexts => ({
   get: (key) => localStorage.getItem(key),
   set: (key, text) => localStorage.setItem(key, text),
 });
 
 /** Reads a stored JSON value. A missing or damaged value gives null, as an absent value does. */
-const readJson = (storage: SessionStorage, key: string): unknown => {
+const readJson = (storage: SessionTexts, key: string): unknown => {
   try {
     const text = storage.get(key);
     return text === null ? null : JSON.parse(text);
@@ -41,7 +41,7 @@ const readJson = (storage: SessionStorage, key: string): unknown => {
 };
 
 /** Writes a stored JSON value. A failed write keeps the value for this run; the next change tries again. */
-const writeJson = (storage: SessionStorage, key: string, value: unknown): void => {
+const writeJson = (storage: SessionTexts, key: string, value: unknown): void => {
   try {
     storage.set(key, JSON.stringify(value));
   } catch {
@@ -53,7 +53,7 @@ const writeJson = (storage: SessionStorage, key: string, value: unknown): void =
  * The session store of the app. It reads each key one time, and keeps the value for this run: the state restored
  * from the stored data, and the settings that the parent area changed.
  */
-export const createSessionStore = (storage: SessionStorage): SessionStore => {
+export const createSessionStore = (storage: SessionTexts): SessionStore => {
   let stateLoaded = false;
   let storedState: unknown = null;
   let cachedSettings: SessionSettings | undefined;

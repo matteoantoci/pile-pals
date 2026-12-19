@@ -3,7 +3,7 @@ import skyCss from './sky.css?raw';
 import {
   LOGO_STAGE_FACE,
   logoFaces,
-  RAYS,
+  RAY_OPACITY,
   stepSounds,
   STEP_AT,
   STEP_END,
@@ -50,18 +50,18 @@ describe('the step of the sticker page sun', () => {
   it('gives the logo its heavy lids, yawn, and asleep faces at the times of the prototype', () => {
     expect(logoFaces(STEPS[0]!).map(({ face, at }) => [face, at])).toEqual([
       ['open', 0],
-      ['half', 1.6],
+      ['heavy', 1.6],
     ]);
     expect(logoFaces(STEPS[1]!).map(({ face, at }) => [face, at])).toEqual([
-      ['half', 0],
+      ['heavy', 0],
       ['yawn', 1.3],
-      ['zz', 2.6],
+      ['asleep', 2.6],
     ]);
     expect(logoFaces(STEPS[2]!).map(({ face, at }) => [face, at])).toEqual([
       ['open', 0],
-      ['half', 1.2],
+      ['heavy', 1.2],
       ['yawn', 1.9],
-      ['zz', 2.7],
+      ['asleep', 2.7],
     ]);
   });
 
@@ -78,10 +78,10 @@ describe('the step of the sticker page sun', () => {
   });
 
   it('weakens the rays at afternoon and turns them off at sunset', () => {
-    expect(RAYS.day).toBe(1);
-    expect(RAYS.afternoon).toBeGreaterThan(0);
-    expect(RAYS.afternoon).toBeLessThan(RAYS.day);
-    expect(RAYS.sunset).toBe(0);
+    expect(RAY_OPACITY.day).toBe(1);
+    expect(RAY_OPACITY.afternoon).toBeGreaterThan(0);
+    expect(RAY_OPACITY.afternoon).toBeLessThan(RAY_OPACITY.day);
+    expect(RAY_OPACITY.sunset).toBe(0);
   });
 });
 
@@ -92,7 +92,8 @@ const STAGES: readonly SunStage[] = ['day', 'afternoon', 'sunset'];
 const PLACES = (['portrait', 'landscape'] as const).flatMap((orientation) =>
   STAGES.map((stage) => ({ orientation, stage, place: SUN_PLACES[orientation][stage] }))
 );
-const stripHeight = (orientation: 'portrait' | 'landscape'): number => STRIP_HEIGHTS[orientation === 'portrait' ? 0 : 1]!;
+const stripHeight = (orientation: 'portrait' | 'landscape'): number =>
+  STRIP_HEIGHTS[orientation === 'portrait' ? 0 : 1]!;
 // The ray line ends at radius 54 of the 64 half-viewBox and has a round cap of half stroke 3, so its box reaches
 // 57 / 64 of the half svg. The svg box is 190% of the disc diameter and centred on the sun place.
 const rayReach = (diameter: number): number => 0.5 * 1.9 * diameter * (57 / 64);
@@ -103,13 +104,13 @@ describe('the sun in the sky strip', () => {
   });
 
   it.each(PLACES)('keeps the sun disc box in the strip ($orientation, $stage)', (sun) => {
-    expect(sun.place.y - sun.place.d / 2).toBeGreaterThanOrEqual(0);
-    expect(sun.place.y + sun.place.d / 2).toBeLessThanOrEqual(stripHeight(sun.orientation));
+    expect(sun.place.y - sun.place.diameter / 2).toBeGreaterThanOrEqual(0);
+    expect(sun.place.y + sun.place.diameter / 2).toBeLessThanOrEqual(stripHeight(sun.orientation));
   });
 
-  const rayed = PLACES.filter(({ stage }) => RAYS[stage] > 0);
+  const rayed = PLACES.filter(({ stage }) => RAY_OPACITY[stage] > 0);
   it.each(rayed)('keeps the sun rays in the strip ($orientation, $stage)', (sun) => {
-    const reach = rayReach(sun.place.d);
+    const reach = rayReach(sun.place.diameter);
     expect(sun.place.y - reach).toBeGreaterThanOrEqual(0);
     expect(sun.place.y + reach).toBeLessThanOrEqual(stripHeight(sun.orientation));
   });

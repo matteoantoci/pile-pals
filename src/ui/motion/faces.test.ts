@@ -10,7 +10,7 @@ describe('the face changes', () => {
   it('switches from the first face to the next during the fade before its time', () => {
     const sequence = [
       { face: 'open', at: 0 },
-      { face: 'half', at: 1.6 },
+      { face: 'heavy', at: 1.6 },
       { face: 'yawn', at: 2.6 },
     ];
 
@@ -19,7 +19,7 @@ describe('the face changes', () => {
       [1.52, '1'],
       [1.6, '0'],
     ]);
-    expect(faceKeysFor('half', sequence, 0.08)).toEqual([
+    expect(faceKeysFor('heavy', sequence, 0.08)).toEqual([
       [0, '0'],
       [1.52, '0'],
       [1.6, '1'],
@@ -31,6 +31,6 @@ describe('the face changes', () => {
       [2.52, '0'],
       [2.6, '1'],
     ]);
-    expect(faceKeysFor('zz', sequence, 0.08)).toEqual([[0, '0']]);
+    expect(faceKeysFor('asleep', sequence, 0.08)).toEqual([[0, '0']]);
   });
 });

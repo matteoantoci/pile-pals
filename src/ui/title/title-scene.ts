@@ -128,7 +128,7 @@ export const STAGE: Readonly<Record<TitleStageMode, StageSpec>> = {
   night: {
     class: 'night-title',
     sun: false,
-    face: 'zz',
+    face: 'asleep',
     book: false,
     go: false,
     mats: false,
@@ -137,7 +137,7 @@ export const STAGE: Readonly<Record<TitleStageMode, StageSpec>> = {
   wake: {
     class: 'wake-title',
     sun: true,
-    face: 'zz',
+    face: 'asleep',
     book: true,
     go: true,
     mats: true,

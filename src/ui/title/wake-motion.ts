@@ -22,7 +22,7 @@ export const WAKE_SOUNDS: readonly SceneSound[] = [
 ];
 
 export const WAKE_FACES: readonly LogoFaceCue[] = [
-  { face: 'zz', at: 0 },
+  { face: 'asleep', at: 0 },
   { face: 'yawn', at: 2.55 },
   { face: 'open', at: 3.4 },
 ];

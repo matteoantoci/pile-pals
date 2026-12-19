@@ -78,7 +78,7 @@ const countAfter = (open: Open, event: CountEvent): SessionState => {
 };
 
 /** An answer with no step and no last level. */
-const plain = (state: SessionState): SessionAnswer => ({ state, step: null, last: false });
+const noStep = (state: SessionState): SessionAnswer => ({ state, step: null, last: false });
 
 /** The list-open sets the shown stage. It also starts the count, because the list counts. */
 const listOpened = (open: Open, now: number, day: PlayDay): SessionAnswer => {
@@ -98,7 +98,7 @@ const levelStarted = (open: Open, now: number, day: PlayDay): SessionAnswer => {
 
 const openAfter = (open: Open, event: SessionEvent): SessionAnswer => {
   if (isCountEvent(event)) {
-    return plain(countAfter(open, event));
+    return noStep(countAfter(open, event));
   }
   switch (event.type) {
     case 'list-open':
@@ -106,11 +106,11 @@ const openAfter = (open: Open, event: SessionEvent): SessionAnswer => {
     case 'level-start':
       return levelStarted(open, event.now, event.day);
     case 'goodbye':
-      return plain(endOf(open, event.now, event.day));
+      return noStep(endOf(open, event.now, event.day));
     case 'open-now':
     case 'wake-tap':
     case 'title-show':
-      return plain(open);
+      return noStep(open);
     default: {
       // A new event must get its case above. This line keeps the switch complete.
       const unhandled: never = event;
@@ -163,15 +163,15 @@ export const sessionAfter = (state: SessionState, event: SessionEvent): SessionA
     return openAfter(counted(state, event.now), event);
   }
   if (state.kind === 'awake') {
-    return plain(awakeAfter(state, event));
+    return noStep(awakeAfter(state, event));
   }
   if (event.type === 'open-now') {
-    return plain({ kind: 'awake', today: todayIn(state.today, event.day), byParent: true });
+    return noStep({ kind: 'awake', today: todayIn(state.today, event.day), byParent: true });
   }
   if (event.type === 'wake-tap' && event.now >= state.until) {
-    return plain({ kind: 'awake', today: todayIn(state.today, event.day), byParent: false });
+    return noStep({ kind: 'awake', today: todayIn(state.today, event.day), byParent: false });
   }
-  return plain(state);
+  return noStep(state);
 };
 
 /** The stage at the end of a level: the stage that a list-open at `now` gives. Day when no session is open. */

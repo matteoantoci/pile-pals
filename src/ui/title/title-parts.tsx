@@ -70,7 +70,7 @@ export const TitleBlanket = (): JSX.Element => (
       <path class="title-blanket-cloth" d="M6 71 V28 Q40 12 78 24 T155 22 T232 20 T308 24 T364 22 V71 Z" />
       <path class="title-blanket-edge" d="M6 28 Q40 12 78 24 T155 22 T232 20 T308 24 T364 22" />
       <For each={BLANKET_STARS}>
-        {(star, at) => <circle cx={star[0]} cy={star[1]} r="3.5" fill={at() % 2 ? '#ffd84a' : '#c9c3ff'} />}
+        {(star, index) => <circle cx={star[0]} cy={star[1]} r="3.5" fill={index() % 2 ? '#ffd84a' : '#c9c3ff'} />}
       </For>
     </svg>
     <div class="title-blanket-tail" />

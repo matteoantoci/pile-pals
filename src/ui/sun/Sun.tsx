@@ -8,7 +8,7 @@ import type { JSX } from '@solidjs/web';
 // classes: .sun-rays and .sun-face with its data-face. The first face of `faces` shows, and the others wait at
 // opacity 0.
 
-const RAY_ANGLES = Array.from({ length: 12 }, (_, at) => ((at * 30 + 15) * Math.PI) / 180);
+const RAY_ANGLES = Array.from({ length: 12 }, (_, index) => ((index * 30 + 15) * Math.PI) / 180);
 
 const Ray = (props: { readonly angle: number }): JSX.Element => (
   <line
@@ -81,8 +81,8 @@ export const Sun = (props: {
       <ellipse class="sun-cheek" cx="-20" cy="9" rx="5" ry="3" />
       <ellipse class="sun-cheek" cx="20" cy="9" rx="5" ry="3" />
       <For each={props.faces}>
-        {(face, at) => (
-          <g class="sun-face" data-face={face} style={{ opacity: at() === 0 ? 1 : 0 }}>
+        {(face, index) => (
+          <g class="sun-face" data-face={face} style={{ opacity: index() === 0 ? 1 : 0 }}>
             {FACES[face]()}
           </g>
         )}
