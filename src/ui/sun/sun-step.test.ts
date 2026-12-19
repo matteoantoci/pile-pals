@@ -92,6 +92,10 @@ const STAGES: readonly SunStage[] = ['day', 'afternoon', 'sunset'];
 const PLACES = (['portrait', 'landscape'] as const).flatMap((orientation) =>
   STAGES.map((stage) => ({ orientation, stage, place: SUN_PLACES[orientation][stage] }))
 );
+const stripHeight = (orientation: 'portrait' | 'landscape'): number => STRIP_HEIGHTS[orientation === 'portrait' ? 0 : 1]!;
+// The ray line ends at radius 54 of the 64 half-viewBox and has a round cap of half stroke 3, so its box reaches
+// 57 / 64 of the half svg. The svg box is 190% of the disc diameter and centred on the sun place.
+const rayReach = (diameter: number): number => 0.5 * 1.9 * diameter * (57 / 64);
 
 describe('the sun in the sky strip', () => {
   it('reads one strip height for portrait and one for landscape', () => {
@@ -100,6 +104,13 @@ describe('the sun in the sky strip', () => {
 
   it.each(PLACES)('keeps the sun disc box in the strip ($orientation, $stage)', (sun) => {
     expect(sun.place.y - sun.place.d / 2).toBeGreaterThanOrEqual(0);
-    expect(sun.place.y + sun.place.d / 2).toBeLessThanOrEqual(STRIP_HEIGHTS[sun.orientation === 'portrait' ? 0 : 1]!);
+    expect(sun.place.y + sun.place.d / 2).toBeLessThanOrEqual(stripHeight(sun.orientation));
+  });
+
+  const rayed = PLACES.filter(({ stage }) => RAYS[stage] > 0);
+  it.each(rayed)('keeps the sun rays in the strip ($orientation, $stage)', (sun) => {
+    const reach = rayReach(sun.place.d);
+    expect(sun.place.y - reach).toBeGreaterThanOrEqual(0);
+    expect(sun.place.y + reach).toBeLessThanOrEqual(stripHeight(sun.orientation));
   });
 });

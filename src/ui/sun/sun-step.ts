@@ -48,12 +48,12 @@ export type SunPlace = { readonly x: number; readonly y: number; readonly d: num
 /** The place of the sun at each stage, in portrait and in landscape, from the prototype (STRIP). */
 export const SUN_PLACES: Readonly<Record<'portrait' | 'landscape', Readonly<Record<SunStage, SunPlace>>>> = {
   portrait: {
-    day: { x: 0.78, y: 46, d: 60 },
+    day: { x: 0.78, y: 52, d: 60 },
     afternoon: { x: 0.82, y: 70, d: 64 },
     sunset: { x: 0.86, y: 108, d: 72 },
   },
   landscape: {
-    day: { x: 0.8, y: 38, d: 46 },
+    day: { x: 0.8, y: 40, d: 46 },
     afternoon: { x: 0.84, y: 58, d: 50 },
     sunset: { x: 0.88, y: 84, d: 54 },
   },
