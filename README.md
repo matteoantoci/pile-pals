@@ -13,7 +13,7 @@ Drag each picture card onto the pile where it belongs. 🐶🐱 go with the pets
   <img src="docs/images/stickers.png" alt="The sticker page after a level" width="240">
 </p>
 
-Pile Pals is a calm version of the adult game _Solitaire Associations: Words_, made for small hands. It has no text except the level number, no timer, no score, and no way to lose.
+Pile Pals is a calm version of the adult game _Solitaire Associations: Words_, made for small hands. It has no text except the level number, no clock or countdown, no score, and no way to lose.
 
 ## ✨ What the child gets
 
@@ -30,7 +30,8 @@ Pile Pals is a calm version of the adult game _Solitaire Associations: Words_, m
 - 📱 **Install it like an app.** On iPhone, open the game in Safari, tap **Share**, then **Add to Home Screen**.
 - ✈️ **It works offline.** After the first open on Wi-Fi, the game plays in airplane mode.
 - 💾 **It saves by itself.** The child comes back to the same table.
-- 🔒 **Parent area.** Hold the logo for 3 seconds, then answer a multiplication question. Inside: sound on or off, export and restore of the save code, reset, and credits.
+- ⏰ **Play sessions.** The game takes breaks and the pals sleep between sessions. The parent area sets the minutes per session and per day, the rest time, and the stop time, and can open a new session now.
+- 🔒 **Parent area.** Hold the logo for 3 seconds, then answer a multiplication question. Inside: play sessions, sound on or off, export and restore of the save code, reset, and credits.
 - 🔊 **Sound with the silent switch on.** The game uses the `playback` audio session, so the silent switch does not mute it. Use the sound switch in the parent area or the volume buttons.
 
 ## 🛠️ Development
@@ -58,7 +59,7 @@ pnpm smoke       # build, then drive the main flows in headless Chrome
 
 | Path           | What it holds                                                                                   |
 | -------------- | ----------------------------------------------------------------------------------------------- |
-| `src/model/`   | The headless game model: levels, moves, stickers, and the save. The tests use only this module. |
+| `src/model/`   | The headless game model: levels, moves, stickers, and the save. The tests cover it and the DOM-free timing, text, and storage modules. |
 | `src/ui/`      | The board, the title scene, the sticker book, and the parent area                               |
 | `src/sound/`   | The audio engine and the shipped sound levels                                                   |
 | `src/shell/`   | Save, restore, updates, and the page lifecycle                                                  |
@@ -72,7 +73,7 @@ pnpm smoke       # build, then drive the main flows in headless Chrome
 | 🖼️ Pictures          | [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google                     | Apache 2.0 |
 | 🎞️ Animations        | [Noto Emoji Animation](https://googlefonts.github.io/noto-emoji-animation/) by Google | CC BY 4.0  |
 | 🦦 Otter sound       | "Otters Squeaking.wav" by Motion_S, on Freesound                                      | CC BY 4.0  |
-| 🔉 Other sounds (47) | [Kenney](https://kenney.nl/) Casino Audio and Freesound authors                       | CC0        |
+| 🔉 Other sounds (55) | [Kenney](https://kenney.nl/) Casino Audio and Freesound authors                       | CC0        |
 
 The parent area lists every source and author. The game data for credits is in `src/credits.json`.
 
