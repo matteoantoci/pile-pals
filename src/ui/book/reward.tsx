@@ -114,7 +114,7 @@ export const RewardPage = (props: RewardProps): JSX.Element => {
   };
 
   return (
-    <div class="book reward" data-sun-stage={sun.stage}>
+    <div class="book reward">
       <SkyStrip stage={sun.stage} step={sun.step} reduce={reduce} />
       <PageView
         stickers={pages.at(-1) ?? []}

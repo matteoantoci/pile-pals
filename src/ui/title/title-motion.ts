@@ -1,7 +1,8 @@
 // The shared timeline of the night scenes (play-sessions spec, "Mapping": night title, first light; sleepy pile
 // prototype: night(), setNight(), zzzLoop(), breathe()): the curve and part types, the Z shapes and breathing loops,
-// and the first light. The goodbye timeline is in ./goodbye-motion.ts. Each curve is on the scene clock in seconds.
-// Reduced motion: every timed move becomes a fade, the faces cross-fade, and the loops stop.
+// and the first light. The goodbye timeline is in ./goodbye-motion.ts and the wake-up timeline in ./wake-motion.ts.
+// Each curve is on the scene clock in seconds. Reduced motion: every timed move becomes a fade, the faces cross-fade,
+// and the loops stop.
 
 import { EASE } from '../motion';
 import type { Key } from '../motion';

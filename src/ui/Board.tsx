@@ -99,7 +99,8 @@ type Levels = {
 /** The level that the board shows. `first` is the saved level, or a new game (App.tsx reads the save). */
 const playLevels = (first: GameState, onRewardShown: () => void): Levels => {
   const [state, setState] = createSignal(first);
-  const [reward, setReward] = createSignal(isFinished(first));
+  const [reward, setReward] = createSignal(isFinished(first)); // A finished saved level opens on its sticker book page.
+  // `model` is the state after the last move; the signal gets it when a card lands, at the end of its spring.
   let model = first;
 
   // The sticker actions of the book page. After `go`, the model and the save hold the next level.
@@ -155,8 +156,8 @@ const playLevels = (first: GameState, onRewardShown: () => void): Levels => {
  * One level, then its sticker book page. `onLeave` runs from the home button or the green arrow of the book page:
  * the save then holds the next level, and the app decides the next screen (play-sessions spec: the title, or the
  * goodbye after the last level). `onStickerShow` runs when the sticker page opens after a level, for the session's
- * list-open. `lastLevel` marks the board root with `data-last-level` for the whole last level (ticket 04 draws the
- * cue there). `sun` keeps the stage and the step of the sun for the sticker page (ticket 03).
+ * list-open. `lastLevel` marks the board root with `data-last-level` for the whole last level, where the cue shows.
+ * `sun` keeps the stage and the step of the sun for the sticker page.
  */
 export const Board = (props: {
   readonly initial: GameState;

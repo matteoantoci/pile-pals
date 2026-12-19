@@ -1,7 +1,7 @@
-/* The sun of the sky strip (src/ui/sun/Sun.tsx), as in the sleepy pile prototype. The root box is the disc box
+/* The sun of the session scenes (src/ui/sun/Sun.tsx), as in the sleepy pile prototype. The root box is the disc box
    (diameter --d) centred on its place (--x as a share of the width, --y from the top). The glow goes 70% out of the
-   box and the svg 45% out, and the strip clips them. A scene moves the parts through their classes: .sun-y (not
-   used here), .sun-rays, and .sun-face with its data-face. */
+   box and the svg 45% out, and the scene clips them. A scene moves the parts through their classes: .sun-rays,
+   .sun-disc-from, and .sun-face with its data-face. */
 .sun {
   position: absolute;
   top: calc(var(--y) - var(--d) / 2);

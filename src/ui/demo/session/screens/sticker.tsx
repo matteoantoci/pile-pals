@@ -38,7 +38,7 @@ const StickerScreen = (
     props.ready();
   });
   return (
-    <div class="book reward" data-sun-stage={props.stage}>
+    <div class="book reward">
       <SkyStrip stage={props.stage} step={props.step} reduce={props.reduce} />
       <DemoPage />
       <div class="book-bar">

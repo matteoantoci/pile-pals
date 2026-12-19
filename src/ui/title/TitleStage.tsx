@@ -9,12 +9,12 @@ import { TitleLayout, TitleStageContent } from './TitleLayout';
 import type { TitleStageMode } from './title-scene';
 import type { JSX } from '@solidjs/web';
 
-// The real title layout during the goodbye scene and on the night title (play-sessions spec, "Mapping": goodbye,
-// night title, first light; sleepy pile prototype). The stage fills the screen with the sky layers, the stars, the
-// sun of the goodbye, the moon, the real title inside the safe areas, the full-width blanket, and the "Z" shapes.
-// It plays the timeline of ./title-motion.ts on mount, and the first light transition when `restTimeOver` changes
-// while the night title shows. The parent check, the safe point, the sounds, and the timers belong to
-// ./GoodbyeScene.tsx and ./NightTitle.tsx.
+// The real title layout during the goodbye scene, the night title, first light, and the wake-up scene (play-sessions
+// spec, "Mapping": goodbye, night title, first light, wake-up scene; sleepy pile prototype). The stage fills the
+// screen with the sky layers, the stars, the sun of the goodbye and the wake-up, the moon, the real title inside the
+// safe areas, the full-width blanket, and the "Z" shapes. It plays the timeline of its STAGE row on mount, and the
+// first light transition when `restTimeOver` changes while the night title shows. The parent check, the safe point,
+// the sounds, and the timers belong to ./GoodbyeScene.tsx, ./NightTitle.tsx, and ./WakeScene.tsx.
 
 export type TitleStageProps = {
   readonly mode: 'goodbye' | 'night' | 'wake';

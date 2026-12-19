@@ -36,7 +36,7 @@ export const LastLevelCue = (props: {
   });
   return (
     <div
-      class={reduce ? 'last-level-cue cue-reduce' : 'last-level-cue'}
+      class="last-level-cue"
       aria-hidden="true"
       ref={(el) => {
         root = el;

@@ -6,7 +6,7 @@ import { stillUrl } from '../pictures';
 import type { PictureId } from '../../model';
 import type { Frame, Vec } from '../motion';
 
-// One round of the title scene (spec Module 10; ../loop.ts runs the loop, and the goodbye scene places and exits a
+// One round of the title scene (spec Module 10; ./loop.ts runs the loop, and the goodbye scene places and exits a
 // full round). 9 pals hop in from the left edge along a line near the top of the stage, and fall into 3 small
 // piles. After a pause, all pals jump off the bottom edge. A tap on a pal makes it jump and plays its sound.
 // The pals show their still pictures: animated pictures play only at reward moments (spec Module 7).
