@@ -75,8 +75,19 @@ def _change(clip):
     return f"Cut {_time(cut['start'])} to {_time(end)} of the source file, with {fades}. {convert}"
 
 
+# The hand-kept session sounds (play-sessions spec, "Sound effects"): their files live in public/sounds/session/,
+# which prep.py never clears, and their credits entries in src/credits.json are kept by this writer.
+SESSION_SOUND_DIR = "sounds/session/"
+
+
+def _generated_sound(entry):
+    return entry["kind"] == "sound" and not any(
+        file.startswith(SESSION_SOUND_DIR) for file in entry["files"]
+    )
+
+
 def write_credits(path, manifest, levels):
-    """Replaces the "sound" entries. One entry for each work, with the shipped files of that work."""
+    """Replaces the generated "sound" entries, and keeps the hand-kept session sound entries."""
     credits = json.loads(path.read_text())
     works = {}
     for clip_id, level in levels.items():
@@ -86,7 +97,7 @@ def write_credits(path, manifest, levels):
         work["files"].append(level["file"])
         if _change(clip) not in work["changes"]:
             work["changes"].append(_change(clip))
-    entries = [entry for entry in credits["entries"] if entry["kind"] != "sound"]
+    entries = [entry for entry in credits["entries"] if not _generated_sound(entry)]
     for (title, author, licence, page), work in sorted(works.items()):
         entries.append(
             {

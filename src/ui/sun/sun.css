@@ -1,0 +1,66 @@
+/* The sun of the sky strip (src/ui/sun/Sun.tsx), as in the sleepy pile prototype. The root box is the disc box
+   (diameter --d) centred on its place (--x as a share of the width, --y from the top). The glow goes 70% out of the
+   box and the svg 45% out, and the strip clips them. A scene moves the parts through their classes: .sun-y (not
+   used here), .sun-rays, and .sun-face with its data-face. */
+.sun {
+  position: absolute;
+  top: calc(var(--y) - var(--d) / 2);
+  left: calc(var(--x) * 100% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  pointer-events: none;
+}
+
+.sun-glow {
+  position: absolute;
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 236 150 / 0.55), rgb(255 236 150 / 0) 65%);
+}
+
+.sun-svg {
+  position: absolute;
+  inset: -45%;
+  width: 190%;
+  height: 190%;
+  overflow: visible;
+}
+
+.sun-rays {
+  transform-origin: 0 0;
+}
+
+.sun-rays line {
+  stroke: #ffd84a;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.sun-face path,
+.sun-face line {
+  fill: none;
+  stroke: #1d1d1f;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.sun-eye {
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 2.5;
+}
+
+.sun-pupil {
+  fill: #1d1d1f;
+  stroke: none;
+}
+
+.sun-mouth {
+  fill: #1d1d1f;
+  stroke: none;
+}
+
+.sun-cheek {
+  fill: #ff8fa3;
+  opacity: 0.55;
+}

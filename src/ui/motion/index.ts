@@ -3,7 +3,12 @@
 
 export { land, lift, LIFTED, restPose, RESTING, shake } from './card';
 export type { CardParts } from './card';
+export { faceChangeSec, faceKeysFor, playFaces } from './faces';
+export type { FaceCue } from './faces';
+export { EASE, playKeys } from './keys';
+export type { Key } from './keys';
 export { canceled, facePose, freeze, ORIGIN, REST_SCALE, settle, stop, translate3d } from './primitives';
 export type { Frame, Pose, Vec } from './primitives';
+export { isReducedMotion, prefersReducedMotion, REDUCED_MOTION_QUERY } from './reduced-motion';
 export { FRAME_MS, LANDING, releaseVelocity, RETURN, sampleSpring, springTo } from './spring';
 export type { Move, Sample, SampledSpring, Spring } from './spring';

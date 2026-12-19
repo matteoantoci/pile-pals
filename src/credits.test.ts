@@ -8,7 +8,7 @@ const FOLDERS = ['pictures', 'animations', 'sounds'] as const;
 // The keys are the paths below the project root, for example "/public/sounds/boing-2.wav".
 // Without `eager`, Vite only lists the files and does not load them.
 const shipped: readonly string[] = Object.keys(
-  import.meta.glob(['/public/pictures/*', '/public/animations/*', '/public/sounds/*'])
+  import.meta.glob(['/public/pictures/*', '/public/animations/*', '/public/sounds/*', '/public/sounds/session/*'])
 ).map((path) => path.replace(/^\/public\//u, ''));
 
 /** A credits path is a file below public/ ("sounds/boing-2.wav") or all files of one folder ("pictures/*"). */
@@ -36,6 +36,13 @@ describe('the credits list (src/credits.json)', () => {
     );
 
     expect(missing).toEqual([]);
+  });
+
+  it('finds and credits the 5 session sound files', () => {
+    const files = ['last-song', 'sun-step', 'yawn', 'goodbye', 'wake-up'].map((name) => `sounds/session/${name}.wav`);
+
+    expect(shipped).toEqual(expect.arrayContaining(files));
+    expect(files.filter((file) => !credits.entries.some((entry) => entry.files.includes(file)))).toEqual([]);
   });
 
   it('names only files that the app ships', () => {

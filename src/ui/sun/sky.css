@@ -1,0 +1,78 @@
+/* The sky strip at the top of the sticker page (src/ui/sun/SkyStrip.tsx), as in the sleepy pile prototype: the sky
+   of the stage, a green hill at the bottom, the sun on the right, and the small logo on the left. The strip sits in
+   the flow of the sticker page below the top safe area. Its heights must hold the sun box (./sun-step.test.ts). */
+:root {
+  --sky-strip-h: 150px;
+}
+
+@media (orientation: landscape) {
+  :root {
+    --sky-strip-h: 112px;
+  }
+}
+
+.sky-strip {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: var(--sky-strip-h);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+}
+
+.sky-day {
+  background: linear-gradient(#4f8fe0, #77b2ea 45%, #a9d7ef);
+}
+
+.sky-afternoon {
+  background: linear-gradient(#5d6bd0, #9a7cc8 38%, #f0a06a 75%, #ffcf7a);
+}
+
+.sky-sunset {
+  background: linear-gradient(#3b2a7a, #9a3f8e 40%, #ef6a4a 72%, #ffb15a);
+}
+
+.sky-hills {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 46px;
+}
+
+.sky-sun {
+  --x: var(--px);
+  --y: var(--py);
+  --d: var(--pd);
+}
+
+@media (orientation: landscape) {
+  .sky-sun {
+    --x: var(--lx);
+    --y: var(--ly);
+    --d: var(--ld);
+  }
+}
+
+.logo.sky-logo {
+  position: absolute;
+  top: 52px;
+  left: 18px;
+  width: 78px;
+  height: auto;
+}
+
+@media (orientation: landscape) {
+  .logo.sky-logo {
+    top: 30px;
+    left: 16px;
+    width: 64px;
+  }
+}

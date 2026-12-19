@@ -2,10 +2,14 @@
 // The UI plays a slot for each model event. The game model has no audio.
 import { installAudio, playClip } from './engine';
 import { SHIPPED } from './levels';
+import { SESSION_SOUNDS } from './session-sounds';
 import type { PalSize } from '../model';
 import type { Clip } from './levels';
 
 export { audioNeedsTap, isSoundOn, setSoundOn } from './engine';
+export { playSessionSound, playSessionSounds } from './scene';
+export type { SceneSound, StopSounds } from './scene';
+export type { SessionSound } from './session-sounds';
 
 /** A sound slot. scripts/audio/prep.py writes the shipped file of each slot from src/sound/sounds.json. */
 export type SoundSlot = keyof typeof SHIPPED;
@@ -20,9 +24,9 @@ const noteRate = (note: number): number => {
   return 2 ** ((12 * octave + step) / 12);
 };
 
-/** Call one time at start, before the first touch. */
+/** Call one time at start, before the first touch. The preload covers the shipped slots and the session sounds. */
 export const installSound = (): void => {
-  installAudio(Object.values(SHIPPED));
+  installAudio([...Object.values(SHIPPED), ...Object.values(SESSION_SOUNDS)]);
 };
 
 /** Plays the shipped sound of a slot. For the snap, `note` is the noteIndex of the event (0 for the first card). */

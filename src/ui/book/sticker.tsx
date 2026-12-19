@@ -1,4 +1,4 @@
-import { createSignal, onSettled, untrack } from 'solid-js';
+import { untrack } from 'solid-js';
 import { palSize } from '../../model';
 import { playPal } from '../../sound';
 import { animationLimiter, wait } from '../celebration';
@@ -25,33 +25,38 @@ export type Playable = {
  * (celebration/limits.ts) while the loop shows, so many taps never play more loops than the limit.
  */
 export const playable = (sticker: Sticker): Playable => {
-  const [playing, setPlaying] = createSignal(false);
+  const still = stillUrl(sticker.pal);
+  const animated = animationUrl(sticker.pal) ?? still;
+  let playing = false;
   const play = (host: HTMLElement): void => {
-    if (playing()) {
+    if (playing) {
       return;
     }
     animationLimiter
       .run(async () => {
-        setPlaying(true);
+        playing = true;
+        const img = host.querySelector<HTMLImageElement>('.sticker-img');
+        // A new `src` starts the loop at frame 0, which is the still: the swap shows no jump.
+        if (img) {
+          img.src = animated;
+        }
         playPal(sticker.pal, palSize(sticker.pal));
-        const img = host.querySelector<HTMLElement>('.sticker-img');
         if (img) {
           stop(img);
           settle(img, HOP, { duration: 400, easing: 'ease-out' });
         }
         await wait(PLAY_MS);
       })
-      .finally(() => setPlaying(false))
+      .finally(() => {
+        playing = false;
+        const img = host.querySelector<HTMLImageElement>('.sticker-img');
+        if (img) {
+          img.src = still;
+        }
+      })
       .catch(canceled);
   };
-  // A new `src` starts the loop at frame 0, which is the still: the swap shows no jump.
-  const picture = (): JSX.Element => (
-    <img
-      class="sticker-img"
-      src={playing() ? (animationUrl(sticker.pal) ?? stillUrl(sticker.pal)) : stillUrl(sticker.pal)}
-      alt=""
-    />
-  );
+  const picture = (): JSX.Element => <img class="sticker-img" src={still} alt="" />;
   return { picture, play };
 };
 
@@ -60,21 +65,17 @@ export const PlacedView = (props: {
   readonly sticker: PlacedSticker;
   readonly delay?: number | undefined;
 }): JSX.Element => {
-  const { picture, play } = playable(untrack(() => props.sticker));
-  const host: { el?: HTMLElement } = {};
-  onSettled(() => {
-    const { delay } = props;
-    const { el } = host;
-    if (delay !== undefined && el) {
-      wait(delay).then(() => play(el), canceled);
-    }
-  });
+  const sticker = untrack(() => props.sticker);
+  const delay = untrack(() => props.delay);
+  const { picture, play } = playable(sticker);
   return (
     <div
-      class={['sticker', { gold: props.sticker.gold }]}
-      style={{ left: `${String(props.sticker.at.x * 100)}%`, top: `${String(props.sticker.at.y * 100)}%` }}
+      class={['sticker', { gold: sticker.gold }]}
+      style={{ left: `${String(sticker.at.x * 100)}%`, top: `${String(sticker.at.y * 100)}%` }}
       ref={(el) => {
-        host.el = el;
+        if (delay !== undefined) {
+          wait(delay).then(() => play(el), canceled);
+        }
       }}
       onPointerDown={(event) => play(event.currentTarget)}
     >

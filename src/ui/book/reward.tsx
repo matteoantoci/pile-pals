@@ -1,6 +1,8 @@
 import { onSettled, untrack } from 'solid-js';
 import { go, placeSticker } from '../../model';
 import { GoButton } from '../go-button';
+import { isReducedMotion } from '../motion';
+import { SkyStrip } from '../sun/SkyStrip';
 import { PageView } from './page';
 import { playable } from './sticker';
 import { flyTo, freeDraggable, putAt } from './sticker-drag';
@@ -17,8 +19,10 @@ export type RewardProps = {
   readonly act: (action: Action) => Outcome;
   /** Runs when the sticker is on the page after `go`: the board then shows the next level. */
   readonly done: () => void;
-  /** The stage and the step of the sun when the sticker page shows. Ticket 03 draws the sun and plays the step. */
+  /** The stage and the step of the sun when the sticker page shows. */
   readonly sun: SunView;
+  /** Reduced motion. The demo route passes it; the app reads the device setting. */
+  readonly reduce?: boolean;
 };
 
 /** The elements that the page reads on the screen. */
@@ -91,6 +95,8 @@ const NewSticker = (props: {
  */
 export const RewardPage = (props: RewardProps): JSX.Element => {
   const { pages, award } = untrack(() => props.book);
+  const sun = untrack(() => props.sun);
+  const reduce = untrack(() => props.reduce ?? isReducedMotion());
   const parts: Parts = { going: false };
 
   const onGo = (): void => {
@@ -108,7 +114,8 @@ export const RewardPage = (props: RewardProps): JSX.Element => {
   };
 
   return (
-    <div class="book reward" data-sun-stage={props.sun.stage}>
+    <div class="book reward" data-sun-stage={sun.stage}>
+      <SkyStrip stage={sun.stage} step={sun.step} reduce={reduce} />
       <PageView
         stickers={pages.at(-1) ?? []}
         dance={award === null}

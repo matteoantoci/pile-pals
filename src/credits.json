@@ -37,6 +37,78 @@
     },
     {
       "kind": "sound",
+      "title": "MUSIC BOX B 1.wav",
+      "author": "folkman",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/folkman/sounds/70177/",
+      "files": ["sounds/session/goodbye.wav"],
+      "change": "Made from the Freesound HQ preview (MP3). Converted to mono WAV, 16-bit, 44.1 kHz, with the silence at the start and the end removed and the peak at -1 dBFS. The last-song tune is 4 notes that go up (D6, G6, B6, D7), 0.3 s apart; the last note rings out. The goodbye tune is the same notes that go down, a little slower each time, then a soft G major chord (B5, D6, G6) that rings out."
+    },
+    {
+      "kind": "sound",
+      "title": "MUSIC BOX B 2.wav",
+      "author": "folkman",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/folkman/sounds/70178/",
+      "files": ["sounds/session/last-song.wav", "sounds/session/goodbye.wav"],
+      "change": "Made from the Freesound HQ preview (MP3). Converted to mono WAV, 16-bit, 44.1 kHz, with the silence at the start and the end removed and the peak at -1 dBFS. The last-song tune is 4 notes that go up (D6, G6, B6, D7), 0.3 s apart; the last note rings out. The goodbye tune is the same notes that go down, a little slower each time, then a soft G major chord (B5, D6, G6) that rings out."
+    },
+    {
+      "kind": "sound",
+      "title": "MUSIC BOX D 2.wav",
+      "author": "folkman",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/folkman/sounds/70182/",
+      "files": ["sounds/session/last-song.wav", "sounds/session/goodbye.wav"],
+      "change": "Made from the Freesound HQ preview (MP3). Converted to mono WAV, 16-bit, 44.1 kHz, with the silence at the start and the end removed and the peak at -1 dBFS. The last-song tune is 4 notes that go up (D6, G6, B6, D7), 0.3 s apart; the last note rings out. The goodbye tune is the same notes that go down, a little slower each time, then a soft G major chord (B5, D6, G6) that rings out."
+    },
+    {
+      "kind": "sound",
+      "title": "MUSIC BOX D 3.wav",
+      "author": "folkman",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/folkman/sounds/70183/",
+      "files": ["sounds/session/last-song.wav", "sounds/session/goodbye.wav"],
+      "change": "Made from the Freesound HQ preview (MP3). Converted to mono WAV, 16-bit, 44.1 kHz, with the silence at the start and the end removed and the peak at -1 dBFS. The last-song tune is 4 notes that go up (D6, G6, B6, D7), 0.3 s apart; the last note rings out. The goodbye tune is the same notes that go down, a little slower each time, then a soft G major chord (B5, D6, G6) that rings out."
+    },
+    {
+      "kind": "sound",
+      "title": "MUSIC BOX G 2.wav",
+      "author": "folkman",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/folkman/sounds/70188/",
+      "files": ["sounds/session/last-song.wav", "sounds/session/goodbye.wav"],
+      "change": "Made from the Freesound HQ preview (MP3). Converted to mono WAV, 16-bit, 44.1 kHz, with the silence at the start and the end removed and the peak at -1 dBFS. The last-song tune is 4 notes that go up (D6, G6, B6, D7), 0.3 s apart; the last note rings out. The goodbye tune is the same notes that go down, a little slower each time, then a soft G major chord (B5, D6, G6) that rings out."
+    },
+    {
+      "kind": "sound",
+      "title": "Kalimba C3",
+      "author": "dvdfu",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/dvdfu/sounds/536549/",
+      "files": ["sounds/session/sun-step.wav"],
+      "change": "Made from the Freesound HQ preview (MP3). Converted to mono WAV, 16-bit, 44.1 kHz, with the silence at the start and the end removed and the peak at -1 dBFS."
+    },
+    {
+      "kind": "sound",
+      "title": "long yawn.wav",
+      "author": "Reitanna",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/Reitanna/sounds/252226/",
+      "files": ["sounds/session/yawn.wav"],
+      "change": "Made from the Freesound HQ preview (MP3). Pitched up 4 semitones by a resample (so it is also 21% faster), for a cartoon voice. Converted to mono WAV, 16-bit, 44.1 kHz, with the silence at the start and the end removed and the peak at -1 dBFS."
+    },
+    {
+      "kind": "sound",
+      "title": "glissando_celesta",
+      "author": "HappyPizzaBread",
+      "licence": "CC0-1.0",
+      "url": "https://freesound.org/people/HappyPizzaBread/sounds/823181/",
+      "files": ["sounds/session/wake-up.wav"],
+      "change": "Made from the Freesound HQ preview (MP3). Converted to mono WAV, 16-bit, 44.1 kHz, with the silence at the start and the end removed and the peak at -1 dBFS."
+    },
+    {
+      "kind": "sound",
       "title": "AcousticGuitar-C-Chord.wav",
       "author": "spitefuloctopus",
       "licence": "CC0-1.0",

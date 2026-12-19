@@ -32,7 +32,7 @@ let soundOn = true;
 const ignore = (): undefined => undefined;
 
 /** iOS can drop the audio session type in the background, so each new context sets it again. */
-const audio = (): AudioContext => {
+export const audioContext = (): AudioContext => {
   if (!context && navigator.audioSession) {
     navigator.audioSession.type = 'playback';
   }
@@ -48,7 +48,7 @@ export const unlockAudio = (): void => {
     context?.close().catch(ignore);
     context = undefined;
   }
-  const ctx = audio();
+  const ctx = audioContext();
   if (ctx.state !== 'running') {
     ctx.resume().catch(ignore);
   }
@@ -115,7 +115,7 @@ export const playClip = (clip: Clip, rate = 1): void => {
     loadClip(clip.file).catch(ignore);
     return;
   }
-  const ctx = audio();
+  const ctx = audioContext();
   const shot = { buffer, gainDb: clip.gainDb, rate };
   if (ctx.state === 'running') {
     start(ctx, shot);
@@ -130,6 +130,31 @@ export const playClip = (clip: Clip, rate = 1): void => {
       }
     })
     .catch(ignore);
+};
+
+/** The decoded buffer of a file, or undefined while it loads: it starts the load for a next call. */
+export const readyClip = (file: string): AudioBuffer | undefined => {
+  const buffer = ready.get(file);
+  if (!buffer) {
+    loadClip(file).catch(ignore);
+  }
+  return buffer;
+};
+
+/**
+ * Starts a clip in `ctx` at the context time `when`, with its gain. Gives undefined when the file is not decoded
+ * yet: a late sound is wrong. The caller checks the sound switch.
+ */
+export const startScheduled = (ctx: AudioContext, clip: Clip, when: number): AudioBufferSourceNode | undefined => {
+  const buffer = readyClip(clip.file);
+  if (!buffer) {
+    return undefined;
+  }
+  const source = new AudioBufferSourceNode(ctx, { buffer });
+  const gain = new GainNode(ctx, { gain: 10 ** (clip.gainDb / 20) });
+  source.connect(gain).connect(ctx.destination);
+  source.start(when);
+  return source;
 };
 
 const markStale = (): void => {

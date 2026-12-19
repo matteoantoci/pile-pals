@@ -64,6 +64,34 @@
   fill: #1d1d1f;
 }
 
+.logo-cheek {
+  fill: #ff8fa3;
+  opacity: 0.55;
+}
+
+.logo-face path {
+  fill: none;
+  stroke: #1d1d1f;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.logo-lid {
+  fill: #fff;
+  stroke: #1d1d1f;
+  stroke-width: 2.5;
+}
+
+.logo-mouth {
+  fill: #1d1d1f;
+  stroke: none;
+}
+
+.logo-tongue {
+  fill: #ff8a8a;
+  stroke: none;
+}
+
 .book-button {
   position: absolute;
   top: 0;

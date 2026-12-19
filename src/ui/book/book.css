@@ -15,9 +15,33 @@
   justify-content: center;
   gap: 20px;
   box-sizing: border-box;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) var(--bottom-reserve) env(safe-area-inset-left);
-  background: var(--table);
+  padding: var(--inset-top, env(safe-area-inset-top)) var(--inset-right, env(safe-area-inset-right))
+    var(--bottom-reserve) var(--inset-left, env(safe-area-inset-left));
+  background: var(--table-top) var(--table);
   touch-action: none;
+}
+
+/* The reward page has the sky strip above the book page. The page, the sticker, and the green arrow keep their
+   sizes; the strip starts below the top safe area, and the area under the status bar keeps the app colour. */
+.book.reward {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.book.reward .book-page,
+.book.reward .book-bar {
+  flex: 0 0 auto;
+}
+
+.book.reward .book-bar {
+  min-height: 112px;
+}
+
+@media (orientation: landscape) {
+  .book.reward {
+    gap: 4px;
+    padding-bottom: 0;
+  }
 }
 
 .book-page {

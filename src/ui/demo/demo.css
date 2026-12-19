@@ -1,0 +1,109 @@
+/* The session demo route (src/ui/demo/session/). With `sim`, the screen is an iPhone 12: 390 x 844 in portrait,
+   844 x 390 in landscape. The notch, the home indicator, and the round corners cover the screen, and the safe areas
+   of that phone replace env(safe-area-inset-*), which a desktop browser gives as 0: the sticker page reads them from
+   its --inset-* properties (src/ui/book/book.css). The root holds its screen inside the safe areas, as #app does
+   (src/ui/styles.css). */
+.session-demo {
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-right: env(safe-area-inset-right, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+  --inset-left: env(safe-area-inset-left, 0px);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  box-sizing: border-box;
+}
+
+.session-demo.demo-sim {
+  --inset-top: 47px;
+  --inset-right: 0px;
+  --inset-bottom: 34px;
+  --inset-left: 0px;
+}
+
+.demo-device {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  border-radius: 47px;
+  box-shadow: 0 0 0 64px #000;
+  pointer-events: none;
+}
+
+.demo-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 210px;
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: 0 0 20px 20px;
+  background: #000;
+}
+
+.demo-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 134px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: #fff;
+}
+
+.demo-failure {
+  position: absolute;
+  inset: auto 16px 50%;
+  z-index: 6;
+  margin: 0;
+  color: #fff;
+  font:
+    16px/1.4 system-ui,
+    sans-serif;
+  text-align: center;
+}
+
+.demo-logo-faces {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  place-items: center;
+  gap: 12px 24px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 32px;
+  background: var(--table-top) var(--table);
+  color: #fff;
+  font:
+    600 14px/1.2 system-ui,
+    sans-serif;
+}
+
+.demo-logo-face {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.demo-logo-face .logo {
+  width: 120px;
+  height: auto;
+}
+
+@media (orientation: landscape) {
+  .session-demo.demo-sim {
+    --inset-top: 0px;
+    --inset-right: 47px;
+    --inset-bottom: 21px;
+    --inset-left: 47px;
+  }
+
+  .demo-notch {
+    top: 50%;
+    left: 0;
+    width: 30px;
+    height: 210px;
+    transform: translateY(-50%);
+    border-radius: 0 20px 20px 0;
+  }
+}
